@@ -1,18 +1,19 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import fs from "node:fs";
+import path from "node:path";
 import bibtexParse from "bibtex-parse-js";
 
 // 1. Load talks.json safely using fs (prevents tsconfig JSON import errors)
-const talksUrl = new URL("../data/talks.json", import.meta.url);
+const talksPath = path.join(process.cwd(), "src/data/talks.json");
 let talksData: any[] = [];
-if (fs.existsSync(talksUrl)) {
-    talksData = JSON.parse(fs.readFileSync(talksUrl, "utf-8"));
+if (fs.existsSync(talksPath)) {
+    talksData = JSON.parse(fs.readFileSync(talksPath, "utf-8"));
 }
 
 // 2. Load and parse .bib file
-const bibUrl = new URL("../data/publications.bib", import.meta.url);
-const bibContent = fs.readFileSync(bibUrl, "utf-8");
+const bibPath = path.join(process.cwd(), "src/data/publications.bib");
+const bibContent = fs.readFileSync(bibPath, "utf-8");
 const parsedEntries = bibtexParse.toJSON(bibContent);
 
 const cleanBibText = (text: string = "") => {
