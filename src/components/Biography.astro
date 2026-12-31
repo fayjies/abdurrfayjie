@@ -16,15 +16,13 @@ const photoSize = "w-full h-full"; // Change width/height dimensions here
         <!-- Larger Biography Portrait on the left (Configurable Rotatable Organic Shape) md:-ml-20 to make photo left -->
         <div
             id="bio-photo-container"
-            class="shrink-0 relative w-full md:w-100 flex justify-center md:justify-start md:-ml-26"
+            class="shrink-0 relative w-full md:w-100 flex justify-center md:justify-start md:-ml-26 mt-10"
         >
             <div
                 class={`relative ${photoSize} organic-circle-shape shadow-sm transition-transform duration-500 hover:scale-[1.02]`}
                 style={`transform: rotate(${shapeRotation_bio});`}
             >
-                <div
-                    class="w-full h-full overflow-hidden bg-[#F9F8F6] organic-circle-shape"
-                >
+                <div class="w-full h-full overflow-hidden bg-[#F9F8F6] organic-circle-shape">
                     <!-- IMAGE (Counter-rotated using calc so your portrait stays upright regardless of the shape angle) -->
                     <img
                         src="/profile_big.png"
@@ -38,73 +36,34 @@ const photoSize = "w-full h-full"; // Change width/height dimensions here
 
         <!-- Right Side: Name Heading directly above the Biography Paragraphs -->
         <div class="flex-1 space-y-6">
-            <h1
-                class="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 mb-6"
-            >
-                Fayjie, Abdur R<span
-                    id="header-logo-dot"
-                    class="text-[#E26D5C] font-bold">.</span
-                >
+            <h1 class="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 mb-6">
+                Fayjie, Abdur R
+                <span id="header-logo-dot" class="text-[#E26D5C] font-bold">
+                    .
+                </span>
             </h1>
 
             <div class="space-y-6 text-neutral-600 leading-relaxed text-base">
                 <p>
-                    Dr. Abdur R. Fayjie is an AI scientist, engineer, and author
-                    working across machine learning, computer vision, and
-                    robotics. His research explores how to make AI dependable
-                    under real-world conditions, where data rarely looks like
-                    the training set.
-                </p>
-                <p>
-                    He earned his Ph.D. in Engineering Technology from KU
-                    Leuven, Belgium, conducting his doctoral research at
-                    ESAT-PSI (EAVISE). His work investigated how few-shot
-                    learning can adapt to distributional shifts. His research
-                    contributions include pioneering work on 3D
+                    Dr. Abdur R. Fayjie is an Applied AI scientist and robotics
+                    engineer working across computer vision, medical imaging,
+                    and autonomous systems with a focus on developing reliable
+                    AI for real-world applications. He earned his Ph.D. in
+                    Engineering Technology from KU Leuven, Belgium, where he
+                    explored few-shot learning under real-world distributional
+                    shifts. His research contributions include 3D
                     point-cloud-based railway infrastructure monitoring, the
-                    Infrabel-5 dataset, and FALCON, a framework for cross-domain
-                    few-shot medical image segmentation. During his doctoral
-                    studies, he was also a visiting research fellow at SaiLab,
-                    where he explored collectionless AI and contributed to the
-                    development of **UNaIVERSE**, a decentralized, peer-to-peer
-                    platform bringing humans and AI agents together. He remains
-                    affiliated with the Collectionless team.
-                </p>
-                <p>
-                    Dr. Fayjie's research journey began well before his doctoral
-                    studies at KU Leuven. During his bachelor's studies, his
-                    thesis explored speaker adaptation through data augmentation
-                    for Northeast Indian English accents. This early work led to
-                    his involvement in developing an AI-based automated calling
-                    system for public awareness and emergency response in
-                    Northeast India. He subsequently joined the Center for AI
-                    and Autonomous Systems (CAIAS) in South Korea, where he
-                    worked on vision- and voice-based control and autonomous
-                    navigation for unmanned ground and aerial vehicles operating
-                    in challenging terrain and GPS-denied environments. He also
-                    contributed to the development of the CAIAS simulator for
-                    autonomous systems research. Later, as a research fellow at
-                    the Centre hospitalier de l’Université de Montréal Research
-                    Centre (CRCHUM) in Canada, he investigated how auxiliary
-                    models and unlabeled data could improve few-shot medical
-                    image segmentation.
+                    Infrabel-5 dataset, and FALCON, a framework for few-shot
+                    medical image segmentation.
                 </p>
                 <p>
                     Beyond research, Dr. Fayjie mentors students, contributes to
-                    teaching, organizes workshops, and engages in motivational
-                    speaking. He also advises startups on technical and research
-                    challenges, including DSRL Pvt. Ltd. in robotics and Medifio
-                    in medical AI. Outside his professional work, he enjoys
-                    playing badminton, taking photographs, and exploring the
-                    food, traditions, and cultures of the places he visits.
-                </p>
-                <p>
-                    Driven by curiosity about human cognition and machine
-                    intelligence, he is interested in advancing technologies
-                    that make AI more accessible and useful to society. He
-                    welcomes collaborations with researchers, clinicians, and
-                    industry partners seeking to translate advances in AI into
-                    meaningful real-world applications.
+                    teaching and workshops, and advises startups, including DSRL
+                    in robotics and Medifio in medical AI. Passionate about
+                    making AI more accessible and useful to society, he welcomes
+                    collaborations across academia, healthcare, and industry.
+                    Outside work, he enjoys badminton, photography, travel, and
+                    exploring different cultures.
                 </p>
             </div>
         </div>
