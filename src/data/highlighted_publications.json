@@ -26,7 +26,7 @@
         "authors": "Fayjie, Abdur R., Hossain, Sabir, Oualid, Doukhi, and Lee, Deok Jin",
         "venue": "15th International Conference on Ubiquitous Robots (UR)",
         "link": "https://ieeexplore.ieee.org/abstract/document/8441797",
-        "figure": "https://ieeexplore.ieee.org/mediastore/IEEE/content/media/8424588/8441761/8441797/0163-fig-1-source-large.gif",
+        "figure": "/publication_figs/driverlesscar.gif",
         "description": "Dummy abstract snippet focusing on clinical deployment, calibration, and label-efficient training strategies."
     }
 ]
