@@ -1,0 +1,136 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import { getPublications } from "../utils/Publications";
+
+const { journals, confs, presentations, preprints } = getPublications();
+
+const tabs = [
+  {
+    id: "journals",
+    label: "Journals",
+    items: journals,
+    empty: "No journal publications found.",
+  },
+  {
+    id: "confs",
+    label: "Conferences",
+    items: confs,
+    empty: "No conference publications found.",
+  },
+  {
+    id: "presentations",
+    label: "Presentations",
+    items: presentations,
+    empty: "No presentations found.",
+  },
+  {
+    id: "preprints",
+    label: "Preprints",
+    items: preprints,
+    empty: "No preprints found.",
+  },
+];
+
+const activeClasses = "border-[#52796F] bg-[#52796F] text-white font-medium";
+const inactiveClasses =
+  "border-[#D8D3CD] text-neutral-600 hover:border-[#52796F]";
+---
+
+<MainLayout title="Publications — Fayjie">
+  <section class="max-w-4xl mx-auto px-6 pt-12 pb-24">
+    <!-- <h1 class="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 mb-4">
+      Publications
+    </h1>
+    <p class="text-neutral-600 text-base mb-10">
+      Peer-reviewed journal articles, conference papers, presentations, and
+      preprints.
+    </p> -->
+
+    <!-- Tab Navigation Bar -->
+    <div class="flex items-center gap-2 border-b border-[#E5E2DC] pb-4 mb-10 font-mono text-xs overflow-x-auto">
+      {tabs.map((tab, i) => (
+        <button
+          data-tab={tab.id}
+          class:list={[
+            "tab-btn px-4 py-2 rounded-full border transition cursor-pointer whitespace-nowrap",
+            i === 0 ? activeClasses : inactiveClasses,
+          ]}
+        >
+          {tab.label} ({tab.items.length})
+        </button>
+      ))}
+    </div>
+
+    <!-- Tab Panels -->
+    {tabs.map((tab, i) => (
+      <div
+        id={`tab-${tab.id}`}
+        class:list={["tab-panel space-y-3", { hidden: i !== 0 }]}
+      >
+        {tab.items.length > 0 ? (
+          tab.items.map((pub) => {
+            const Tag = pub.url ? "a" : "div";
+            return (
+              <Tag
+                href={pub.url}
+                target={pub.url ? "_blank" : undefined}
+                rel={pub.url ? "noopener noreferrer" : undefined}
+                class="block p-5 rounded-xl border border-[#E5E2DC]/80 bg-[#F9F8F6]/50 hover:border-[#52796F]"
+              >
+                <h3 class="text-lg font-medium text-neutral-900">
+                  {pub.title}
+                </h3>
+                <p class="text-sm text-neutral-600 mt-1">{pub.author}</p>
+                <p class="text-xs font-mono text-neutral-500 mt-2">
+                  <span class="italic text-neutral-700">{pub.journal}</span>
+                  {pub.year && ` (${pub.year})`}
+                </p>
+              </Tag>
+            );
+          })
+        ) : (
+          <p class="text-neutral-500 font-mono text-sm">{tab.empty}</p>
+        )}
+      </div>
+    ))}
+  </section>
+</MainLayout>
+
+<script>
+  const ACTIVE = [
+    "border-[#52796F]",
+    "bg-[#52796F]",
+    "text-white",
+    "font-medium",
+  ];
+  const INACTIVE = [
+    "border-[#D8D3CD]",
+    "text-neutral-600",
+    "hover:border-[#52796F]",
+  ];
+
+  function setupTabs() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".tab-btn");
+    const panels = document.querySelectorAll<HTMLDivElement>(".tab-panel");
+
+    buttons.forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+
+        buttons.forEach((b) => {
+          b.classList.remove(...ACTIVE);
+          b.classList.add(...INACTIVE);
+        });
+        btn.classList.remove(...INACTIVE);
+        btn.classList.add(...ACTIVE);
+
+        panels.forEach((p) =>
+          p.classList.toggle("hidden", p.id !== `tab-${target}`),
+        );
+      };
+    });
+  }
+
+  setupTabs();
+  document.addEventListener("astro:page-load", setupTabs);
+</script>

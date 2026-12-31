@@ -1,0 +1,127 @@
+---
+// src/pages/Research.astro
+// Horizontal timeline layout for research pillars
+import MainLayout from "../layouts/MainLayout.astro";
+import publicationsData from "../data/highligted_publications.json";
+
+const researchPillars = [
+  {
+    id: "learning",
+    //step: "01",
+    title: "Learning",
+    description:
+      "Dummy text: Sample-efficient adaptation, few-shot learning, and continual representation learning under distributional shifts and limited supervision.",
+    link: "/research/learning",
+  },
+  {
+    id: "perception-vision",
+    //step: "02",
+    title: "Perception & Vision",
+    description:
+      "Dummy text: Robust visual understanding, medical image segmentation, and 3D point cloud perception designed for complex, real-world environments.",
+    link: "/research/perception-vision",
+  },
+  {
+    id: "intelligent-systems",
+    //step: "03",
+    title: "Intelligent Systems",
+    description:
+      "Dummy text: Bridging algorithmic advances with autonomous robotics, sensor fusion, and decentralized agentic architectures from simulation to deployment.",
+    link: "/research/intelligent-systems",
+  },
+  {
+    id: "precision",
+    //step: "04",
+    title: "Precision",
+    description:
+      "Dummy text: Uncertainty quantification, calibration, and reliable decision-making for high-stakes clinical and industrial applications.",
+    link: "/research/precision",
+  },
+];
+---
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:pl-90 lg:pr-0">
+  <!-- Section Header -->
+  <div class="max-w-4xl mb-16">
+    <!-- <p class="font-mono text-xs uppercase tracking-widest text-[#52796F] mb-3">
+      Research Pillars
+    </p> -->
+    <!-- <h1 class="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 leading-tight">
+      From <span class="text-[#d96b4d]">perception</span> to{" "}
+      <span class="text-[#d96b4d]">precision</span>.
+    </h1> -->
+    <p class="mt-2 text-neutral-600 text-lg leading-relaxed">
+      My expertise spans computer vision, few-shot and semi-supervised learning,
+      adversarial learning, domain adaptation, uncertainty quantification, and
+      sensor fusion. My research encompasses data including RGB/D, point-clouds,
+      CT/MRI, vision-based control using reinforcement learning, autonomous and
+      assisted navigation, simulation-driven synthetic data generation, and
+      sim-to-real transfer.
+    </p>
+  </div>
+
+  <!-- Horizontal Timeline (Desktop) / Vertical Timeline (Mobile) -->
+  <div class="relative">
+    <!-- Continuous horizontal line on md+ screens -->
+    <div
+      class="hidden md:block absolute top-1.75 left-0 right-0 h-[1.5px] bg-[#d96b4d]/60"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Continuous vertical line on mobile screens -->
+    <div
+      class="md:hidden absolute top-2 bottom-2 left-1.75 w-[1.5px] bg-[#d96b4d]/60"
+      aria-hidden="true"
+    ></div>
+
+    <ol class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8 relative">
+      {researchPillars.map((pillar) => (
+        <li class="group relative pl-10 md:pl-0 md:pt-10">
+          <!-- Hollow-to-filled circle marker -->
+          <span
+            class="absolute left-0 top-1 md:top-0 w-4 h-4 rounded-full border-[1.5px] border-[#d96b4d] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#d96b4d]"
+            aria-hidden="true"
+          />
+
+          <!-- Step index -->
+          {/* <p class="font-mono text-xs text-[#d96b4d] tracking-wide mb-1.5">
+            {pillar.step}
+          </p> */}
+
+          <!-- Title -->
+          <h2 class="text-lg sm:text-xl font-medium text-neutral-900tracking-tight leading-snug group-hover:text-[#d96b4d] transition-colors">
+            <a href={pillar.link} class="cursor-pointer">
+              {pillar.title}
+            </a>
+          </h2>
+
+          <!-- Short Description -->
+          <p class="mt-2.5 text-sm text-neutral-600 leading-relaxed">
+            {pillar.description}
+          </p>
+
+          <!-- Explore More Link -->
+          <a
+            href={pillar.link}
+            class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+          >
+            Explore more
+            <svg
+              class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+              />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

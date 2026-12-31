@@ -1,0 +1,505 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+const links = [
+  ["Home", "/"],
+  ["Research", "/#research"],
+  ["Journey", "/#journey"],
+  ["Publications", "/#journey?tab=publications"],
+  //["Blog", "/blog"],
+  ["Bio", "/#biography"],
+  ["Contact", "/#contact"],
+];
+
+const footerLinks = [
+  ["Home", "/"],
+  ["Journey", "/#journey"],
+  ["Research", "/#research"],
+  //["Blog", "/blog"],
+  ["Bio", "/#biography"],
+  ["Contact", "/#contact"],
+];
+
+const socials = [
+  [
+    "Instagram",
+    "https://www.instagram.com/fayjie_universe/",
+    "Photography Instagram",
+  ],
+  ["Twitter", "https://x.com/fayjie92", "X / Twitter"],
+  ["GitHub", "https://github.com/fayjies", "GitHub"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+
+    <!-- Google Fonts: IBM Plex -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="text-[#2C2825] antialiased font-sans font-normal selection:bg-[#D4A359]/30 selection:text-[#1F1A17]">
+    <!-- Dark Header Navigation -->
+    <header class="sticky top-0 z-50 bg-[#201B18] text-[#EBE8E3] border-b border-[#2D2622]">
+      <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+        <!-- Logo with Coral Dot Accent -->
+        <a
+          href="/"
+          id="header-logo"
+          class="font-mono text-sm tracking-tight font-medium hover:opacity-80 transition whitespace-nowrap shrink-0"
+        >
+          Fayjie, Abdur R
+          <span id="header-logo-dot" class="text-[#E26D5C] font-bold">
+            .
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav
+          id="header-nav"
+          class="hidden sm:flex items-center space-x-3 text-xs font-mono text-[#B0A9A2] tracking-tight"
+        >
+          {links.map(([label, href]) => (
+            <a
+              href={href}
+              data-journey-tab={
+                label === "Publications" ? "publications" : undefined
+              }
+              class="px-3.5 py-1 rounded-full border border-transparent transition hover:text-white aria-[current]:border-[#E26D5C] aria-[current]:text-white"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button
+          id="mobile-menu-btn"
+          class="group sm:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.25 rounded-md border border-[#3A3330] hover:border-[#D4A359]/50 transition-colors"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu-drawer"
+        >
+          <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:translate-y-[6.5px] group-aria-expanded:rotate-45"></span>
+          <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:opacity-0"></span>
+          <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:translate-y-[-6.5px] group-aria-expanded:-rotate-45"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Menu (drops down below the sticky header) -->
+    <div
+      id="mobile-menu-drawer"
+      inert
+      class="sm:hidden fixed left-0 right-0 top-16 z-40 bg-[#201B18]/97 opacity-0 transition-opacity duration-300"
+    >
+      <nav
+        id="mobile-nav"
+        class="flex flex-col px-6 pt-8 pb-10 gap-2 font-mono text-[#B0A9A2] tracking-tight"
+      >
+        {links.map(([label, href]) => (
+          <a
+            href={href}
+            data-journey-tab={
+              label === "Publications" ? "publications" : undefined
+            }
+            class="px-5 py-3 rounded-xl border border-transparent text-base transition hover:text-white aria-[current]:border-[#E26D5C] aria-[current]:text-white"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+      <slot />
+    </main>
+
+    <!-- 3-Column Footer -->
+    <footer
+      id="contact"
+      class="w-full border-t border-[#E5E2DC] bg-transparent text-[#2C2825] font-sans text-sm pt-16 pb-12 mt-20"
+    >
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-[1.2fr_1.5fr_0.8fr] gap-12 lg:gap-20 pb-16">
+          <!-- Column 1: Research, Collaborations & Socials -->
+          <div class="space-y-6">
+            <h3 class="font-mono text-xs uppercase tracking-wider text-neutral-900 font-semibold">
+              Research & Collaborations
+            </h3>
+
+            <div class="space-y-1">
+              <p class="text-xs text-neutral-600 font-mono">
+                Official queries & research collaborations
+              </p>
+              <a
+                href="mailto:a.fayjie@gmail.com"
+                class="block font-mono text-xs text-neutral-800 hover:text-[#D4A359] transition"
+              >
+                a.fayjie@gmail.com
+              </a>
+            </div>
+
+            <div class="space-y-1 pt-1">
+              <p class="text-xs text-neutral-600 font-mono">
+                Papers, startup research & problems
+              </p>
+              <div class="flex flex-col gap-1 font-mono text-xs">
+                <a
+                  href="mailto:fayjie92@gmail.com"
+                  class="text-neutral-800 hover:text-[#D4A359] transition"
+                >
+                  fayjie92@gmail.com
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/fayjie92/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-neutral-600 hover:text-[#D4A359] transition inline-flex items-center gap-1"
+                >
+                  LinkedIn ↗
+                </a>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center gap-4 font-mono text-xs text-neutral-600">
+              {socials.map(([label, href, hint], i) => (
+                <>
+                  {i > 0 && <span>·</span>}
+                  <a
+                    href={href}
+                    title={hint}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-[#D4A359] transition"
+                  >
+                    {label}
+                  </a>
+                </>
+              ))}
+            </div>
+          </div>
+
+          <!-- Column 2: Blank for future content -->
+          <div class="hidden md:block"></div>
+
+          <!-- Column 3: Explore Navigation -->
+          <div class="space-y-4">
+            <h3 class="font-mono text-xs uppercase tracking-wider text-neutral-900 font-semibold">
+              Explore
+            </h3>
+
+            <nav class="flex flex-col mt-5 space-y-3.5 font-mono text-xs text-neutral-600">
+              {footerLinks.map(([label, href]) => (
+                <a
+                  href={href}
+                  data-journey-tab={
+                    label === "Publications" ? "publications" : undefined
+                  }
+                  class="hover:text-[#D4A359] transition w-fit"
+                >
+                  {label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </div>
+
+        <!-- Bottom Badge & Copyright -->
+        <div class="pt-8 flex flex-col items-center justify-center gap-3 text-center">
+          <div class="w-6 h-6 rounded-full bg-[#D4A359]/20 flex items-center justify-center p-1">
+            <img
+              src="/favicon.svg"
+              alt="Fayjie"
+              class="w-full h-full object-contain opacity-80"
+            />
+          </div>
+          <p class="font-mono text-xs text-[#8C857D]">
+            © {new Date().getFullYear()} Abdur R. Fayjie. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import "../scripts/scroll";
+    </script>
+
+    <script is:inline>
+      (function () {
+        const navState = { mode: "scroll", key: null };
+        window.__navState = navState;
+
+        function getNavLinks() {
+          return Array.from(
+            document.querySelectorAll("#header-nav a, #mobile-nav a"),
+          );
+        }
+
+        function applyAriaCurrent(key) {
+          const links = getNavLinks();
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          if (!key) return;
+
+          const matched = links.filter((a) => {
+            if (key === "publications") {
+              return a.dataset.journeyTab === "publications";
+            }
+            return a.getAttribute("href") === key;
+          });
+          matched.forEach((a) => a.setAttribute("aria-current", "page"));
+        }
+
+        function pinNav(key) {
+          navState.mode = "pinned";
+          navState.key = key;
+          applyAriaCurrent(key);
+        }
+
+        function releasePinToScroll() {
+          if (navState.mode !== "pinned") return;
+          const wasPublications = navState.key === "publications";
+          navState.mode = "scroll";
+          navState.key = null;
+
+          if (wasPublications) {
+            window.dispatchEvent(
+              new CustomEvent("journey:set-tab", {
+                detail: { tab: "career", scroll: false },
+              }),
+            );
+          }
+
+          window.dispatchEvent(new Event("scroll"));
+        }
+
+        function closeMobileDrawer() {
+          const drawer = document.getElementById("mobile-menu-drawer");
+          const menuBtn = document.getElementById("mobile-menu-btn");
+          if (drawer && !drawer.hasAttribute("inert")) {
+            drawer.setAttribute("inert", "");
+            drawer.classList.add("opacity-0");
+            menuBtn?.setAttribute("aria-expanded", "false");
+          }
+        }
+
+        function getInitialTab() {
+          const searchTab = new URLSearchParams(window.location.search).get(
+            "tab",
+          );
+          if (searchTab) return searchTab.toLowerCase();
+
+          const hash = window.location.hash || "";
+          const qIndex = hash.indexOf("?");
+          if (qIndex !== -1) {
+            return (
+              new URLSearchParams(hash.slice(qIndex + 1))
+                .get("tab")
+                ?.toLowerCase() || null
+            );
+          }
+          return null;
+        }
+
+        // Release pin only on actual user scrolling (not programmatic scrollIntoView)
+        window.addEventListener("wheel", releasePinToScroll, { passive: true });
+        window.addEventListener("touchstart", releasePinToScroll, {
+          passive: true,
+        });
+
+        // Keep aria-current aligned with navState if scroll.ts mutates it while pinned
+        const headerEl = document.querySelector("header");
+        if (headerEl) {
+          new MutationObserver(() => {
+            if (navState.mode !== "pinned" || !navState.key) return;
+            const expected = getNavLinks().find((a) =>
+              navState.key === "publications"
+                ? a.dataset.journeyTab === "publications"
+                : a.getAttribute("href") === navState.key,
+            );
+            if (expected && expected.getAttribute("aria-current") !== "page") {
+              applyAriaCurrent(navState.key);
+            }
+          }).observe(headerEl, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["aria-current"],
+          });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+          if (getInitialTab() === "publications") {
+            pinNav("publications");
+          }
+        });
+
+        // Synced from Journey.astro when user clicks a tab inside #filterContainer
+        window.addEventListener("journey:tab-changed", (e) => {
+          const tab = e.detail?.tab?.toLowerCase();
+          if (!tab) return;
+
+          if (tab === "publications") {
+            pinNav("publications");
+          } else {
+            pinNav("/#journey");
+          }
+        });
+
+        // Synced from external callers setting a tab
+        window.addEventListener("journey:set-tab", (e) => {
+          const tab = e.detail?.tab?.toLowerCase();
+          if (tab === "publications") {
+            pinNav("publications");
+          } else if (tab === "career" || tab === "education") {
+            pinNav("/#journey");
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          const link = e.target.closest("#header-nav a, #mobile-nav a");
+          if (!link) return;
+
+          const tab = (link.dataset.journeyTab || "").toLowerCase();
+          const href = link.getAttribute("href") || "";
+
+          // 1. Publications tab
+          if (tab) {
+            const journeyEl = document.getElementById("journey");
+            const filterContainer = document.getElementById("filterContainer");
+            if (!journeyEl || !filterContainer) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeMobileDrawer();
+
+            window.history.replaceState(
+              {},
+              "",
+              `${window.location.pathname}?tab=${encodeURIComponent(tab)}#journey`,
+            );
+            pinNav("publications");
+
+            window.dispatchEvent(
+              new CustomEvent("journey:set-tab", {
+                detail: { tab, scroll: true },
+              }),
+            );
+            return;
+          }
+
+          // 2. Journey nav link -> switch Journey to Career & scroll
+          if (href === "/#journey" && window.location.pathname === "/") {
+            const journeyEl = document.getElementById("journey");
+            if (journeyEl) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              closeMobileDrawer();
+
+              window.history.replaceState(
+                {},
+                "",
+                `${window.location.pathname}#journey`,
+              );
+              pinNav("/#journey");
+
+              window.dispatchEvent(
+                new CustomEvent("journey:set-tab", {
+                  detail: { tab: "career", scroll: true },
+                }),
+              );
+              return;
+            }
+          }
+
+          // 3. Other same-page hash links -> reset Journey to Career silently & scroll
+          if (href.startsWith("/#") && window.location.pathname === "/") {
+            const targetId = href.slice(2);
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              closeMobileDrawer();
+
+              if (navState.key === "publications") {
+                window.dispatchEvent(
+                  new CustomEvent("journey:set-tab", {
+                    detail: { tab: "career", scroll: false },
+                  }),
+                );
+              }
+
+              window.history.replaceState(
+                {},
+                "",
+                `${window.location.pathname}#${targetId}`,
+              );
+              pinNav(href);
+              targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+          }
+
+          // 4. Home ("/") on same page
+          if (href === "/" && window.location.pathname === "/") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeMobileDrawer();
+
+            if (navState.key === "publications") {
+              window.dispatchEvent(
+                new CustomEvent("journey:set-tab", {
+                  detail: { tab: "career", scroll: false },
+                }),
+              );
+            }
+
+            window.history.replaceState({}, "", "/");
+            pinNav("/");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
+
+          // 5. Cross-page links (e.g. /blog)
+          closeMobileDrawer();
+          releasePinToScroll();
+        });
+      })();
+    </script>
+
+    <style is:global>
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+
+      /* Keep section tops clear of the sticky header */
+      #research,
+      #journey,
+      #biography,
+      #contact {
+        scroll-margin-top: 4.5rem;
+      }
+    </style>
+  </body>
+</html>

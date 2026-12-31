@@ -1,0 +1,58 @@
+[
+    {
+        "id": "campus-de-nayer-2025",
+        "title": "Collectionless-AI: Towards a new AI age envisioning Ai to aI",
+        "event": "Research Seminar",
+        "location": "Campus De Nayer, Sint-Katelijne-Waver, Belgium",
+        "date": "2024-10-15",
+        "year": "2025",
+        "type": "presentation",
+        "keywords": "presentation",
+        "abstract": "An overview of data-efficient vision models and methods for overcoming distributional shifts in field robotics and medical imaging.",
+        "slidesUrl": "https://example.com/slides/de-nayer-2024.pdf",
+        "videoUrl": "",
+        "featured": true
+    },
+    {
+        "id": "campus-de-nayer-2024",
+        "title": "Few-Shot Learning under Real-World Distributional Shifts",
+        "event": "Research Seminar",
+        "location": "Campus De Nayer, Sint-Katelijne-Waver, Belgium",
+        "date": "2024-10-15",
+        "year": "2024",
+        "type": "presentation",
+        "keywords": "presentation",
+        "abstract": "An overview of data-efficient vision models and methods for overcoming distributional shifts in field robotics and medical imaging.",
+        "slidesUrl": "https://example.com/slides/de-nayer-2024.pdf",
+        "videoUrl": "",
+        "featured": true
+    },
+    {
+        "id": "eavise-seminar-2023",
+        "title": "Robust Few-Shot Segmentation in 3D Point Cloud Data",
+        "event": "EAVISE Research Seminar",
+        "location": "KU Leuven, Belgium",
+        "date": "2023-05-18",
+        "year": "2023",
+        "type": "talk",
+        "keywords": "presentation",
+        "abstract": "Presentation on the Infrabel-5 dataset and cross-domain generalization in 3D LiDAR processing.",
+        "slidesUrl": "",
+        "videoUrl": "",
+        "featured": false
+    },
+    {
+        "id": "eavise-seminar-2023",
+        "title": "Robust Few-Shot Segmentation in 3D Point Cloud Data",
+        "event": "EAVISE Research Seminar",
+        "location": "KU Leuven, Belgium",
+        "date": "2023-05-18",
+        "year": "2023",
+        "type": "talk",
+        "keywords": "presentation",
+        "abstract": "Presentation on the Infrabel-5 dataset and cross-domain generalization in 3D LiDAR processing.",
+        "slidesUrl": "",
+        "videoUrl": "",
+        "featured": false
+    }
+]

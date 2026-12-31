@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, serif;
+    --font-mono: "IBM Plex Mono", monospace;
+}
+
+
+html {
+    font-size: 16px;
+    /* Adjust this base size if needed (e.g., 15px or 16px) */
+    scroll-behavior: smooth;
+    /* Fixes WebKit rendering artifacts during scroll */
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    font-family: inherit;
+    /* or specify your font family */
+    font-size: 0.95rem;
+    /* Uses the global base size (16px) */
+    line-height: 1.7;
+    /* Sets a clean global line height */
+    color: #404040;
+    /* Optional global text color */
+    overflow-x: hidden;
+}
+
+
+
+@layer base {
+    body {
+        letter-spacing: -0.011em;
+        /* Paperlike off-white background with condensed micro-dot grid pattern */
+        background-color: #F9F8F6;
+        background-image: radial-gradient(#D3D0C8 0.65px, transparent 0.65px);
+        background-size: 6px 6px;
+    }
+}
+
+/* Subtle fade-in animation for cards and sections */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Organic Asymmetric Pebble / Guitar Pick Shape */
+.organic-pick-shape {
+    border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+}
+
+/* Organic Asymmetric Pebble / Guitar Pick Shape */
+.organic-oval-shape-old {
+    border-radius: 80% 40% 90% 50% / 80% 40% 90% 50%;
+}
+
+.organic-oval-shape {
+    clip-path: url(#organic-blob);
+}
+
+.organic-circle-shape {
+    clip-path: url(#pure-circle);
+}
+
+.space_line {
+    margin-bottom: 8px;
+}

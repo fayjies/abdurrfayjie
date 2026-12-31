@@ -1,0 +1,387 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import fs from "node:fs";
+import bibtexParse from "bibtex-parse-js";
+
+// 1. Load talks.json safely using fs (prevents tsconfig JSON import errors)
+const talksUrl = new URL("../data/talks.json", import.meta.url);
+let talksData: any[] = [];
+if (fs.existsSync(talksUrl)) {
+    talksData = JSON.parse(fs.readFileSync(talksUrl, "utf-8"));
+}
+
+// 2. Load and parse .bib file
+const bibUrl = new URL("../data/publications.bib", import.meta.url);
+const bibContent = fs.readFileSync(bibUrl, "utf-8");
+const parsedEntries = bibtexParse.toJSON(bibContent);
+
+const cleanBibText = (text: string = "") => {
+    return text
+        .replace(/[\{\}]/g, "")
+        .replace(/\\&/g, "&")
+        .replace(/\\'/g, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+};
+
+// Your last name, used to bold your name in author lists (case-insensitive)
+const ME_LAST_NAME = "fayjie";
+
+// "Fayjie, Abdur R.; Borah, Jutika" ->
+// [{ name: "Abdur R. Fayjie", isMe: true }, { name: "Jutika Borah", isMe: false }]
+const parseAuthors = (authors: string) =>
+    authors
+        .split(/\s*;\s*/)
+        .filter(Boolean)
+        .map((a) => {
+            let last = "";
+            let name = a;
+            if (a.includes(",")) {
+                const [l, ...rest] = a.split(",").map((s) => s.trim());
+                last = l;
+                name = `${rest.join(" ")} ${l}`.trim();
+            } else {
+                last = a.split(/\s+/).pop() || "";
+            }
+            return { name, isMe: last.toLowerCase() === ME_LAST_NAME };
+        });
+
+// Keywords that decide the tab; any other keyword becomes a badge
+const CATEGORY_KEYWORDS = [
+    "journal",
+    "conf",
+    "preprint",
+    "presentation",
+    "talk",
+];
+
+// 3. Tab Metadata & Category Icons
+const categories = [
+    {
+        id: "journals",
+        label: "Journals",
+        icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+    },
+    {
+        id: "conferences",
+        label: "Conferences",
+        icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z",
+    },
+    {
+        id: "preprints",
+        label: "Preprints",
+        icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    },
+    {
+        id: "presentations",
+        label: "Presentations",
+        icon: "M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12H4z",
+    },
+    {
+        id: "researchTalks",
+        label: "Research talks",
+        icon: "M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z",
+    },
+];
+
+// 4. Group publications
+const publications: Record<string, any[]> = {
+    journals: [],
+    conferences: [],
+    preprints: [],
+    presentations: [],
+    researchTalks: (talksData || []).map((t: any) => ({
+        ...t,
+        targetLink: t.targetLink || t.link || t.url || "",
+        tags: t.tags || [],
+    })),
+};
+
+const KEYWORD_TO_CATEGORY: Record<string, string> = {
+    journal: "journals",
+    conf: "conferences",
+    preprint: "preprints",
+    presentation: "presentations",
+    talk: "researchTalks",
+};
+
+const getField = (tags: Record<string, string>, name: string) => {
+    const key = Object.keys(tags).find((k) => k.toLowerCase() === name);
+    return key ? tags[key] : "";
+};
+
+const sortedEntries = [...parsedEntries].sort((a: any, b: any) => {
+    const yearA = parseInt(getField(a.entryTags || {}, "year") || "0", 10);
+    const yearB = parseInt(getField(b.entryTags || {}, "year") || "0", 10);
+    return yearB - yearA;
+});
+
+sortedEntries.forEach((entry: any) => {
+    const tags = entry.entryTags || {};
+
+    const title = cleanBibText(getField(tags, "title"));
+    const author = cleanBibText(getField(tags, "author")).replace(
+        /\s+and\s+/g,
+        "; ",
+    );
+    const year = cleanBibText(getField(tags, "year"));
+    const venue = cleanBibText(
+        getField(tags, "journal") ||
+            getField(tags, "booktitle") ||
+            getField(tags, "howpublished"),
+    );
+
+    const doi = getField(tags, "doi");
+    const url = getField(tags, "url");
+    const targetLink = doi ? `https://doi.org/${doi}` : url;
+
+    const keywords = cleanBibText(getField(tags, "keywords"))
+        .toLowerCase()
+        .split(/[,;]/)
+        .map((k) => k.trim())
+        .filter(Boolean);
+
+    const volume = cleanBibText(getField(tags, "volume"));
+    const number = cleanBibText(getField(tags, "number"));
+    const pages = cleanBibText(getField(tags, "pages")).replace(/--/g, "–");
+    const issue = volume
+        ? `${volume}${number ? `(${number})` : ""}${pages ? `:${pages}` : ""}`
+        : pages;
+
+    const pubItem = {
+        title,
+        authors: parseAuthors(author),
+        year,
+        venue,
+        issue,
+        targetLink,
+        // any keyword that isn't a category keyword becomes a badge
+        tags: keywords.filter((k) => !CATEGORY_KEYWORDS.includes(k)),
+    };
+
+    const match = ["preprint", "presentation", "talk", "conf", "journal"].find(
+        (k) => keywords.includes(k),
+    );
+
+    if (match) {
+        // "talk" entries come from talks.json, so skip them here
+        if (match !== "talk") {
+            publications[KEYWORD_TO_CATEGORY[match]].push(pubItem);
+        }
+    } else {
+        publications.journals.push(pubItem);
+    }
+});
+---
+
+<MainLayout title="Publications — Abdur R. Fayjie">
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        <h1 class="text-base font-normal tracking-tight text-neutral-900 mb-8 font-sans"></h1>
+
+        <!-- Tab Controls -->
+        <div class="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-none snap-x mb-8">
+            {categories.map((cat, index) => {
+                const count = publications[cat.id]?.length || 0;
+                return (
+                    <button
+                        data-tab-target={cat.id}
+                        class={`tab-btn snap-start shrink-0 flex items-center justify-between transition-all duration-200
+                   md:w-47 md:h-18 md:p-3 md:rounded-sm md:flex-col-reverse md:items-start md:justify-between
+                   h-9 px-4 rounded-full flex-row gap-2
+                   border text-sm font-mono tracking-tight cursor-pointer
+                   ${
+                       index === 0
+                           ? "is-active border-neutral-900 bg-neutral-900 text-white shadow-sm"
+                           : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400"
+                   }`}
+                    >
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-medium whitespace-nowrap text-xs md:text-xs">
+                                {cat.label}
+                            </span>
+                            <span class="text-[10px] opacity-60">
+                                ({count})
+                            </span>
+                        </div>
+                        <svg
+                            class="hidden md:block w-4 h-4 transition-colors"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d={cat.icon}
+                            />
+                        </svg>
+                    </button>
+                );
+            })}
+        </div>
+
+        <!-- Category Content Panels -->
+        {Object.entries(publications).map(([categoryKey, items], index) => (
+            <div
+                id={`panel-${categoryKey}`}
+                class={`tab-panel ${index !== 0 ? "hidden" : ""}`}
+            >
+                {items.length === 0 ? (
+                    <p class="text-sm font-mono text-neutral-400 py-6">
+                        No entries in this category yet.
+                    </p>
+                ) : (
+                    /* Timeline layout for every category */
+                    <ol class="relative ml-3 border-l border-[#52796F]/60 space-y-10 py-2">
+                        {items.map((pub) => (
+                            <li
+                                class:list={[
+                                    "group relative pl-8",
+                                    pub.targetLink
+                                        ? "cursor-pointer"
+                                        : "cursor-default",
+                                ]}
+                            >
+                                <!-- Marker: hollow by default, filled when the paper is hovered -->
+                                <span class="absolute left-[-8.5px] top-0.5 w-4 h-4 rounded-full border-[1.5px] border-[#52796F] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#52796F]" />
+
+                                <p class="font-mono text-sm text-[#52796F] tracking-wide">
+                                    {pub.year}
+                                </p>
+
+                                <h3 class="mt-1 text-base sm:text-base font-medium text-neutral-900 leading-tight tracking-tight wrap-break-words">
+                                    {pub.targetLink ? (
+                                        <a
+                                            href={pub.targetLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="cursor-pointer after:absolute after:inset-0 after:content-['']"
+                                        >
+                                            {pub.title}
+                                        </a>
+                                    ) : (
+                                        pub.title
+                                    )}
+                                    {pub.tags?.map((tag: string) => (
+                                        <span class="ml-2 inline-block align-middle rounded bg-[#52796F]/10 px-2 py-0.5 font-mono text-xs font-medium tracking-normal text-[#52796F] capitalize">
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </h3>
+
+                                <p class="mt-2 font-mono text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                                    {pub.authors?.length > 0 && (
+                                        <>
+                                            {pub.authors.map(
+                                                (a: any, i: number) => (
+                                                    <Fragment>
+                                                        {a.isMe ? (
+                                                            <strong class="font-bold text-neutral-900">
+                                                                {a.name}
+                                                            </strong>
+                                                        ) : (
+                                                            a.name
+                                                        )}
+                                                        {i <
+                                                        pub.authors.length - 1
+                                                            ? ", "
+                                                            : ""}
+                                                    </Fragment>
+                                                ),
+                                            )}{" "}
+                                            ({pub.year}).{" "}
+                                        </>
+                                    )}
+                                    {pub.venue && (
+                                        <span class="italic">{pub.venue}</span>
+                                    )}
+                                    {pub.issue && <> {pub.issue}.</>}
+                                </p>
+
+                                {pub.targetLink && (
+                                    <a
+                                        href={pub.targetLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="relative z-10 mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] cursor-pointer"
+                                    >
+                                        {categoryKey === "presentations" ||
+                                        categoryKey === "researchTalks"
+                                            ? "Link"
+                                            : "Read paper"}
+                                        <svg
+                                            class="w-3.5 h-3.5"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="1.5"
+                                                d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
+                                            />
+                                        </svg>
+                                    </a>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </div>
+        ))}
+    </main>
+</MainLayout>
+
+<script>
+    function setupTabs() {
+        const buttons =
+            document.querySelectorAll<HTMLButtonElement>(".tab-btn");
+        const panels = document.querySelectorAll<HTMLDivElement>(".tab-panel");
+
+        buttons.forEach((btn) => {
+            btn.onclick = () => {
+                const target = btn.getAttribute("data-tab-target");
+
+                buttons.forEach((b) => {
+                    b.classList.remove(
+                        "is-active",
+                        "border-neutral-900",
+                        "bg-neutral-900",
+                        "text-white",
+                        "shadow-sm",
+                    );
+                    b.classList.add(
+                        "border-neutral-300",
+                        "bg-white",
+                        "text-neutral-700",
+                    );
+                });
+
+                btn.classList.add(
+                    "is-active",
+                    "border-neutral-900",
+                    "bg-neutral-900",
+                    "text-white",
+                    "shadow-sm",
+                );
+                btn.classList.remove(
+                    "border-neutral-300",
+                    "bg-white",
+                    "text-neutral-700",
+                );
+
+                panels.forEach((panel) => {
+                    panel.classList.toggle(
+                        "hidden",
+                        panel.id !== `panel-${target}`,
+                    );
+                });
+            };
+        });
+    }
+
+    setupTabs();
+    document.addEventListener("astro:page-load", setupTabs);
+</script>

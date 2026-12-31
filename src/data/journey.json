@@ -1,0 +1,142 @@
+[
+    {
+        "id": "dibrugarh",
+        "city": "Dibrugarh, India",
+        "coords": [
+            27.4728,
+            94.912
+        ],
+        "role": "B.Tech, Computer Science & Engineering",
+        "institution": "Dibrugarh University",
+        "dates": "Sep 2011 – Aug 2015",
+        "category": "Education",
+        "highlights": "First class (7.3/10.0). Thesis: Speech Recognition in Indian North-Eastern Accent.",
+        "inTrajectory": true
+    },
+    {
+        "id": "guwahati-swe",
+        "city": "Guwahati, India",
+        "coords": [
+            26.1445,
+            91.7362
+        ],
+        "role": "Software Engineer",
+        "institution": "Incredible Infosoft Solutions (I) Pvt. Ltd.",
+        "dates": "Sep 2015 – Aug 2016",
+        "category": "Research & Career",
+        "highlights": "NLP-based automated call generation system using HMM for rural disaster management.",
+        "inTrajectory": true
+    },
+    {
+        "id": "gunsan-meng",
+        "city": "Gunsan, South Korea",
+        "coords": [
+            35.9677,
+            126.7366
+        ],
+        "role": "M.Eng., Mechanical Engineering",
+        "institution": "Kunsan National University",
+        "dates": "Sep 2016 – Aug 2018",
+        "category": "Education",
+        "highlights": "Robotics & Autonomous Systems. First class (4.45/4.50). Full merit scholarship.",
+        "inTrajectory": true
+    },
+    {
+        "id": "gunsan-researcher",
+        "city": "Gunsan, South Korea",
+        "coords": [
+            35.9477,
+            126.7166
+        ],
+        "role": "Researcher",
+        "institution": "Center for AI & Autonomous Systems",
+        "dates": "Sep 2016 – Aug 2019",
+        "category": "Research & Career",
+        "highlights": "Autonomous navigation, Unity3D CAIAS Simulator, and LiDAR-camera sensor fusion.",
+        "inTrajectory": false
+    },
+    {
+        "id": "montreal",
+        "city": "Montreal, Canada",
+        "coords": [
+            45.5017,
+            -73.5673
+        ],
+        "role": "Research Fellow",
+        "institution": "CHUM Research Center",
+        "dates": "Sep 2019 – Aug 2020",
+        "category": "Research & Career",
+        "highlights": "Semi-supervised few-shot learning for medical image segmentation (10% DSC gain).",
+        "inTrajectory": true
+    },
+    {
+        "id": "leuven-phd",
+        "city": "Leuven, Belgium",
+        "coords": [
+            50.8798,
+            4.7005
+        ],
+        "role": "Ph.D., Engineering Technology",
+        "institution": "KU Leuven",
+        "dates": "Sep 2020 – Apr 2026",
+        "category": "Education",
+        "highlights": "Few-Shot Learning under Distributional Shifts. FLOF/BOF Doctoral Scholarship.",
+        "inTrajectory": true
+    },
+    {
+        "id": "leuven-researcher",
+        "city": "Leuven, Belgium",
+        "coords": [
+            50.8638,
+            4.6855
+        ],
+        "role": "Computer Vision Researcher",
+        "institution": "ESAT-PSI (EAVISE), KU Leuven",
+        "dates": "Sep 2020 – Present",
+        "category": "Research & Career",
+        "highlights": "Uncertainty quantification (UZ Leuven), FALCON segmentation, and 3D point clouds (Infrabel).",
+        "inTrajectory": false
+    },
+    {
+        "id": "siena",
+        "city": "Siena, Italy",
+        "coords": [
+            43.3188,
+            11.3308
+        ],
+        "role": "Visiting Research Fellow*",
+        "institution": "SAILab, University of Siena",
+        "dates": "Mar 2025 – Sep 2025",
+        "category": "Research & Career",
+        "highlights": "Core engineering & agent CV architecture for UNaIVERSE. FAIR Fellowship.",
+        "inTrajectory": true
+    },
+    {
+        "id": "leuven-researcher",
+        "city": "Leuven, Belgium",
+        "coords": [
+            50.8638,
+            4.6855
+        ],
+        "role": "Computer Vision Researcher",
+        "institution": "ESAT-PSI (EAVISE), KU Leuven",
+        "dates": "Sep 2025 – Present",
+        "category": "Research & Career",
+        "highlights": "Uncertainty quantification (UZ Leuven), FALCON segmentation, and 3D point clouds (Infrabel).",
+        "inTrajectory": false
+    },
+    {
+        "id": "siena_affiliated",
+        "city": "Siena, Italy",
+        "coords": [
+            43.3188,
+            11.3308
+        ],
+        "role": "Affiliated Researcher (Remote)",
+        "institution": "Collectionless-AI, University of Siena",
+        "dates": "Sep 2026 – Present",
+        "category": "Research & Career",
+        "highlights": "Collectionless AI",
+        "inTrajectory": false
+    }
+]
