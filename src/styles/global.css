@@ -12,6 +12,9 @@ html {
     scroll-behavior: smooth;
     /* Fixes WebKit rendering artifacts during scroll */
     -webkit-font-smoothing: antialiased;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
@@ -23,7 +26,9 @@ body {
     /* Sets a clean global line height */
     color: #404040;
     /* Optional global text color */
+    max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 

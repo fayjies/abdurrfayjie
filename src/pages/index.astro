@@ -175,7 +175,7 @@ const biographyUrl = "#biography";
     </section>
 
     <!-- Embed Research Areas Section Here -->
-    <div id="research" class="max-w-7xl mx-auto px-0">
+    <div id="research" class="w-full">
         <Research />
     </div>
     <!-- Render Journey Component here inside a container matching section width so SVG tracks it -->
@@ -230,8 +230,8 @@ const biographyUrl = "#biography";
     .data-frame__img {
         position: relative;
         z-index: 1;
-        filter: contrast(1.06) saturate(0.84) brightness(1.01)
-            hue-rotate(155deg);
+        filter: contrast(1.06) saturate(0.84) brightness(1.01);
+        /* hue-rotate(155deg); */
     }
 
     /* Dots sit ON TOP of the image, clipped to the circle */

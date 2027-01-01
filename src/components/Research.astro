@@ -34,10 +34,7 @@ const researchPillars = [
 ];
 ---
 
-<div
-  class="relative mt-12 overflow-x-clip"
-  style="width: 100vw; left: 50%; transform: translateX(-50%);"
->
+<div class="relative mt-12 w-full overflow-x-clip">
   <!-- Existing bottom-left robot figure (swap to `lg:hidden` when mobile-only) -->
   <div
     class="robo-frame hidden lg:block absolute -left-20 xl:-left-32 -bottom-20 xl:-bottom-28 w-136 xl:w-176 aspect-square pointer-events-none select-none z-0"
@@ -146,7 +143,7 @@ const researchPillars = [
   .robo-frame__img {
     position: relative;
     z-index: 1;
-    filter: contrast(1.12) saturate(0.92) brightness(1.03) hue-rotate(172deg);
+    filter: contrast(1.12) saturate(0.92) brightness(1.03); /* hue-rotate(172deg); */
   }
 
   .robo-frame::before {
