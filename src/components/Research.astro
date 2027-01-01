@@ -1,13 +1,10 @@
 ---
 // src/pages/Research.astro
 // Horizontal timeline layout for research pillars
-import MainLayout from "../layouts/MainLayout.astro";
-import publicationsData from "../data/highligted_publications.json";
 
 const researchPillars = [
   {
     id: "learning",
-    //step: "01",
     title: "Learning",
     description:
       "Dummy text: Sample-efficient adaptation, few-shot learning, and continual representation learning under distributional shifts and limited supervision.",
@@ -15,7 +12,6 @@ const researchPillars = [
   },
   {
     id: "perception-vision",
-    //step: "02",
     title: "Perception & Vision",
     description:
       "Dummy text: Robust visual understanding, medical image segmentation, and 3D point cloud perception designed for complex, real-world environments.",
@@ -23,7 +19,6 @@ const researchPillars = [
   },
   {
     id: "intelligent-systems",
-    //step: "03",
     title: "Intelligent Systems",
     description:
       "Dummy text: Bridging algorithmic advances with autonomous robotics, sensor fusion, and decentralized agentic architectures from simulation to deployment.",
@@ -31,7 +26,6 @@ const researchPillars = [
   },
   {
     id: "precision",
-    //step: "04",
     title: "Precision",
     description:
       "Dummy text: Uncertainty quantification, calibration, and reliable decision-making for high-stakes clinical and industrial applications.",
@@ -40,88 +34,149 @@ const researchPillars = [
 ];
 ---
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:pl-90 lg:pr-0">
-  <!-- Section Header -->
-  <div class="max-w-4xl mb-16">
-    <!-- <p class="font-mono text-xs uppercase tracking-widest text-[#52796F] mb-3">
-      Research Pillars
-    </p> -->
-    <!-- <h1 class="text-4xl sm:text-5xl font-normal tracking-tight text-neutral-900 leading-tight">
-      From <span class="text-[#d96b4d]">perception</span> to{" "}
-      <span class="text-[#d96b4d]">precision</span>.
-    </h1> -->
-    <p class="mt-2 text-neutral-600 text-lg leading-relaxed">
-      My expertise spans computer vision, few-shot and semi-supervised learning,
-      adversarial learning, domain adaptation, uncertainty quantification, and
-      sensor fusion. My research encompasses data including RGB/D, point-clouds,
-      CT/MRI, vision-based control using reinforcement learning, autonomous and
-      assisted navigation, simulation-driven synthetic data generation, and
-      sim-to-real transfer.
-    </p>
+<div
+  class="relative mt-12 overflow-x-clip"
+  style="width: 100vw; left: 50%; transform: translateX(-50%);"
+>
+  <!-- Existing bottom-left robot figure (swap to `lg:hidden` when mobile-only) -->
+  <div
+    class="robo-frame hidden lg:block absolute -left-20 xl:-left-32 -bottom-20 xl:-bottom-28 w-136 xl:w-176 aspect-square pointer-events-none select-none z-0"
+    aria-hidden="true"
+  >
+    <img
+      src="/index_figs/robo_fig.png"
+      alt=""
+      class="robo-frame__img w-full h-full object-cover object-[58%_24%] scale-105"
+    />
   </div>
 
-  <!-- Horizontal Timeline (Desktop) / Vertical Timeline (Mobile) -->
-  <div class="relative">
-    <!-- Continuous horizontal line on md+ screens -->
-    <div
-      class="hidden md:block absolute top-1.75 left-0 right-0 h-[1.5px] bg-[#d96b4d]/60"
-      aria-hidden="true"
-    ></div>
+  <!-- Re-center content back into max-w-7xl measure -->
+  <section class="relative z-10 max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+    <div class="lg:pl-96 xl:pl-120">
+      <!-- Section Header -->
+      <div class="max-w-4xl mb-16 px-4">
+        <p class="mt-2 text-neutral-600 text-lg leading-relaxed">
+          My expertise spans computer vision, few-shot and semi-supervised
+          learning, adversarial learning, domain adaptation, uncertainty
+          quantification, and sensor fusion. My research encompasses data
+          including RGB/D, point-clouds, CT/MRI, vision-based control using
+          reinforcement learning, autonomous and assisted navigation,
+          simulation-driven synthetic data generation, and sim-to-real transfer.
+        </p>
+      </div>
 
-    <!-- Continuous vertical line on mobile screens -->
-    <div
-      class="md:hidden absolute top-2 bottom-2 left-1.75 w-[1.5px] bg-[#d96b4d]/60"
-      aria-hidden="true"
-    ></div>
-
-    <ol class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8 relative">
-      {researchPillars.map((pillar) => (
-        <li class="group relative pl-10 md:pl-0 md:pt-10">
-          <!-- Hollow-to-filled circle marker -->
-          <span
-            class="absolute left-0 top-1 md:top-0 w-4 h-4 rounded-full border-[1.5px] border-[#d96b4d] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#d96b4d]"
+      <!-- Horizontal Timeline (Desktop) / Vertical Timeline (Mobile) -->
+      <div class="relative px-4">
+        <div class="relative">
+          <!-- Desktop horizontal line -->
+          <div
+            class="hidden md:block absolute top-1.75 left-0 right-0 h-[1.5px] bg-[#d96b4d]/60"
             aria-hidden="true"
-          />
+          ></div>
 
-          <!-- Step index -->
-          {/* <p class="font-mono text-xs text-[#d96b4d] tracking-wide mb-1.5">
-            {pillar.step}
-          </p> */}
+          <!-- Mobile vertical line centered on the w-4 (16px) dots -->
+          <div
+            class="md:hidden absolute top-2 bottom-2 left-[7.25px] w-[1.5px] bg-[#d96b4d]/60"
+            aria-hidden="true"
+          ></div>
 
-          <!-- Title -->
-          <h2 class="text-lg sm:text-xl font-medium text-neutral-900tracking-tight leading-snug group-hover:text-[#d96b4d] transition-colors">
-            <a href={pillar.link} class="cursor-pointer">
-              {pillar.title}
-            </a>
-          </h2>
+          <ol class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8 relative">
+            {researchPillars.map((pillar) => (
+              <li class="group relative pl-10 md:pl-0 md:pt-10">
+                <span
+                  class="absolute left-0 top-1 md:top-0 w-4 h-4 rounded-full border-[1.5px] border-[#d96b4d] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#d96b4d]"
+                  aria-hidden="true"
+                />
+                <h2 class="text-lg sm:text-xl font-medium text-neutral-900 tracking-tight leading-snug group-hover:text-[#d96b4d] transition-colors">
+                  <a href={pillar.link} class="cursor-pointer">
+                    {pillar.title}
+                  </a>
+                </h2>
+                <p class="mt-2.5 text-sm text-neutral-600 leading-relaxed">
+                  {pillar.description}
+                </p>
+                <a
+                  href={pillar.link}
+                  class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+                >
+                  Explore more
+                  <svg
+                    class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                    />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 
-          <!-- Short Description -->
-          <p class="mt-2.5 text-sm text-neutral-600 leading-relaxed">
-            {pillar.description}
-          </p>
+<style is:global>
+  .robo-frame {
+    position: absolute;
+    border-radius: 9999px;
+    overflow: hidden;
+    isolation: isolate;
+    -webkit-mask-image: radial-gradient(
+      circle at 52% 50%,
+      #000 78%,
+      rgba(0, 0, 0, 0.45) 90%,
+      transparent 99%
+    );
+    mask-image: radial-gradient(
+      circle at 52% 50%,
+      #000 78%,
+      rgba(0, 0, 0, 0.45) 90%,
+      transparent 99%
+    );
+  }
 
-          <!-- Explore More Link -->
-          <a
-            href={pillar.link}
-            class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
-          >
-            Explore more
-            <svg
-              class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-              />
-            </svg>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
+  .robo-frame__img {
+    position: relative;
+    z-index: 1;
+    filter: contrast(1.12) saturate(0.92) brightness(1.03) hue-rotate(172deg);
+  }
+
+  .robo-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 9999px;
+    pointer-events: none;
+    background-image:
+      radial-gradient(rgba(14, 116, 144, 0.34) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        rgba(207, 250, 254, 0.35) 0%,
+        rgba(34, 211, 238, 0.12) 45%,
+        transparent 80%
+      );
+    background-size:
+      5px 5px,
+      100% 100%;
+    mix-blend-mode: normal;
+  }
+
+  .robo-frame::after {
+    content: "";
+    position: absolute;
+    inset: 1.5%;
+    z-index: 3;
+    border-radius: 9999px;
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    pointer-events: none;
+  }
+</style>
