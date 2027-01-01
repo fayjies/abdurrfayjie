@@ -230,7 +230,8 @@ const biographyUrl = "#biography";
     .data-frame__img {
         position: relative;
         z-index: 1;
-        filter: contrast(1.1) saturate(1.06) brightness(1.03) hue-rotate(318deg);
+        filter: contrast(1.06) saturate(0.84) brightness(1.01)
+            hue-rotate(155deg);
     }
 
     /* Dots sit ON TOP of the image, clipped to the circle */
@@ -242,11 +243,11 @@ const biographyUrl = "#biography";
         border-radius: 9999px;
         pointer-events: none;
         background-image:
-            radial-gradient(rgba(190, 90, 115, 0.28) 1px, transparent 1px),
+            radial-gradient(rgba(82, 121, 111, 0.22) 1px, transparent 1px),
             linear-gradient(
                 90deg,
-                rgba(255, 228, 236, 0.22) 0%,
-                rgba(244, 114, 182, 0.08) 55%,
+                rgba(236, 253, 245, 0.22) 0%,
+                rgba(82, 121, 111, 0.08) 55%,
                 transparent 90%
             );
         background-size:
@@ -261,12 +262,8 @@ const biographyUrl = "#biography";
         inset: 1.5%;
         z-index: 3;
         border-radius: 9999px;
-        border: 1px solid rgba(244, 114, 182, 0.28);
+        border: 1px solid rgba(82, 121, 111, 0.22);
         pointer-events: none;
-    }
-
-    .data-frame__img {
-        filter: contrast(1.1) saturate(1.06) brightness(1.03) hue-rotate(318deg);
     }
 
     .mobile-hero-frame {
