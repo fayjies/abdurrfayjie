@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "../../layouts/MainLayout.astro";
+import MainLayout from "../../layouts/MainLayout.astro";
 import { PUBLICATIONS } from "../../data/publications";
 
 export function getStaticPaths() {
@@ -10,20 +10,26 @@ export function getStaticPaths() {
         { slug: "precision", label: "Precision" },
     ];
 
+    const allPubs = Array.isArray(PUBLICATIONS) ? PUBLICATIONS : [];
+
     return pillars.map(({ slug, label }) => ({
         params: { pillar: slug },
         props: {
             pillarSlug: slug,
             pillarLabel: label,
-            papers: PUBLICATIONS.filter((pub) => pub.pillars.includes(slug)),
+            papers: allPubs.filter(
+                (pub) =>
+                    Array.isArray(pub?.pillars) && pub.pillars.includes(slug),
+            ),
         },
     }));
 }
 
-const { pillarLabel, papers } = Astro.props;
+const { pillarLabel = "Research", papers = [] } = Astro.props;
+const safePapers = Array.isArray(papers) ? papers : [];
 ---
 
-<BaseLayout title={`${pillarLabel} — Research`}>
+<MainLayout title={`${pillarLabel} — Research`}>
     <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <a
             href="/#research"
@@ -37,52 +43,54 @@ const { pillarLabel, papers } = Astro.props;
         </h1>
 
         <div class="mt-10 space-y-12">
-            {papers.length === 0 ? (
+            {safePapers.length === 0 ? (
                 <p class="text-sm font-mono text-neutral-500 border-t border-neutral-200 pt-8">
                     Selected papers for this pillar will be added soon.
                 </p>
-            ) : papers.map((pub) => (
-                <article class="border-t border-neutral-200 pt-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                    <div class="md:col-span-8">
-                        <p class="font-mono text-xs text-[#52796F]">
-                            {pub.venue} · {pub.year}
-                        </p>
-                        <h2 class="mt-1 text-xl font-medium text-neutral-900">
-                            {pub.title}
-                        </h2>
-                        <p class="mt-1 font-mono text-xs text-neutral-600">
-                            {pub.authors}
-                        </p>
-
-                        {pub.abstract && (
-                            <p class="mt-4 text-sm sm:text-base text-neutral-700 leading-relaxed">
-                                {pub.abstract}
+            ) : (
+                safePapers.map((pub) => (
+                    <article class="border-t border-neutral-200 pt-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                        <div class="md:col-span-8">
+                            <p class="font-mono text-xs text-[#52796F]">
+                                {pub.venue} · {pub.year}
                             </p>
-                        )}
+                            <h2 class="mt-1 text-xl font-medium text-neutral-900">
+                                {pub.title}
+                            </h2>
+                            <p class="mt-1 font-mono text-xs text-neutral-600">
+                                {pub.authors}
+                            </p>
 
-                        {pub.url && (
-                            <a
-                                href={pub.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
-                            >
-                                Read more ↗
-                            </a>
-                        )}
-                    </div>
+                            {pub.abstract && (
+                                <p class="mt-4 text-sm sm:text-base text-neutral-700 leading-relaxed">
+                                    {pub.abstract}
+                                </p>
+                            )}
 
-                    {pub.figure && (
-                        <figure class="md:col-span-4">
-                            <img
-                                src={pub.figure}
-                                alt={pub.title}
-                                class="w-full h-auto rounded border border-neutral-200 object-cover"
-                            />
-                        </figure>
-                    )}
-                </article>
-            ))}
+                            {pub.url && (
+                                <a
+                                    href={pub.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                                >
+                                    Read more ↗
+                                </a>
+                            )}
+                        </div>
+
+                        {pub.figure && (
+                            <figure class="md:col-span-4">
+                                <img
+                                    src={pub.figure}
+                                    alt={pub.title}
+                                    class="w-full h-auto rounded border border-neutral-200 object-cover"
+                                />
+                            </figure>
+                        )}
+                    </article>
+                ))
+            )}
         </div>
     </section>
-</BaseLayout>
+</MainLayout>
