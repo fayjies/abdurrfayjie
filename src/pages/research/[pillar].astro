@@ -1,9 +1,9 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { PUBLICATIONS } from "../../data/publications";
+import { PUBLICATIONS, type ResearchPillar } from "../../data/publications";
 
 export function getStaticPaths() {
-    const pillars = [
+    const pillars: { slug: ResearchPillar; label: string }[] = [
         { slug: "learning", label: "Learning" },
         { slug: "perception-vision", label: "Perception & Vision" },
         { slug: "intelligent-systems", label: "Intelligent Systems" },
