@@ -4,18 +4,13 @@ export const PRECISION_ENTRIES: PillarEntry[] = [
     {
         bibKey: "fayjie2024predictiveuncertaintyestimationdeep",
         question:
-            "How does texture bias affect robustness under real-world visual shifts?",
+            "",
         abstract:
-            "Texture bias addresses how models rely on local surface cues rather than global shape.",
-        figure: "/images/research/texture-bias.png",
-    },
-    {
-        bibKey: "fayjie2025precision",
-        question:
-            "How can uncertainty estimates stay calibrated when sensor noise changes?",
-        abstract:
-            "We evaluate post-hoc and training-time calibration under distribution shift.",
-        figure: "/images/research/calibration.png",
-        url: "https://example.com/project-page",
+            "Predictive uncertainty estimation in deep learning for lung carcinoma classification in digital pathology under real dataset shifts.",
+        figure: "https://arxiv.org/html/2408.08432v1/data_distributions.png",
+        tabs: ["vision"],
+        hash: ["classification", "uncertainty_estimation", "medical_ai", "lung_carcinoma", "distribution_shifts", "histopathology", "confidence-aware_deep_learning"],
+        read_label: ["Read paper"],
+        types: ["Precision"]
     },
 ];

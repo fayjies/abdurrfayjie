@@ -11,25 +11,71 @@ export function getStaticPaths() {
         const { label, entries } = PILLAR_META[slug];
 
         const papers = entries.map((entry) => {
-            const bib = bibById[entry.bibKey];
-            if (!bib) {
-                console.warn(
-                    `[pillar:${slug}] Missing bibKey in publications.bib: "${entry.bibKey}"`,
-                );
-            }
+            const keys = [
+                ...(entry.bibKey ? [entry.bibKey] : []),
+                ...(Array.isArray(entry.bibKeys) ? entry.bibKeys : []),
+            ].filter(Boolean);
+
+            const resolvedBibs = keys.map((key) => {
+                const bib = bibById[key];
+                if (!bib) {
+                    console.warn(
+                        `[pillar:${slug}] Missing bibKey in publications.bib: "${key}"`,
+                    );
+                }
+                return { key, bib };
+            });
+
+            const firstBib = resolvedBibs[0]?.bib;
+            const isMulti = keys.length >= 2;
+            const title = isMulti
+                ? (entry.title ?? firstBib?.title ?? keys[0] ?? "")
+                : (firstBib?.title ?? entry.title ?? keys[0] ?? "");
+
+            const getReadLabel = (
+                readLabel: string | string[] | undefined,
+                idx: number,
+                multi: boolean,
+            ) => {
+                if (Array.isArray(readLabel)) {
+                    return (
+                        readLabel[idx] ??
+                        (multi ? `Read paper ${idx + 1}` : "Read more")
+                    );
+                }
+                return multi
+                    ? `${readLabel || "Read paper"} ${idx + 1}`
+                    : readLabel || "Read more";
+            };
+
+            const readLinks = entry.url
+                ? [
+                      {
+                          href: entry.url,
+                          label: getReadLabel(entry.read_label, 0, false),
+                          isExternal: true,
+                          tooltip: title,
+                      },
+                  ]
+                : resolvedBibs.map(({ key, bib }, idx) => ({
+                      href:
+                          bib?.targetLink ||
+                          `/publications#${encodeURIComponent(key)}`,
+                      label: getReadLabel(entry.read_label, idx, isMulti),
+                      isExternal: Boolean(bib?.targetLink),
+                      tooltip: bib?.title ?? key,
+                  }));
 
             return {
                 ...entry,
-                title: bib?.title ?? entry.bibKey,
-                authorsText: bib?.authorsText ?? "",
-                venue: bib?.venue ?? "",
-                year: bib?.year ?? "",
-                issue: bib?.issue ?? "",
-                readMoreHref:
-                    entry.url ||
-                    bib?.targetLink ||
-                    `/publications#${encodeURIComponent(entry.bibKey)}`,
-                isExternal: Boolean(entry.url || bib?.targetLink),
+                title,
+                authorsText: firstBib?.authorsText ?? "",
+                venue: firstBib?.venue ?? "",
+                year: firstBib?.year ?? "",
+                issue: firstBib?.issue ?? "",
+                readLinks,
+                readMoreHref: readLinks[0]?.href ?? "",
+                isExternal: readLinks[0]?.isExternal ?? false,
             };
         });
 
@@ -151,18 +197,9 @@ const safePapers = Array.isArray(papers) ? papers : [];
                         {/* Desktop dot marker (centered on the vertical line at 33.333%) */}
                         <span class="hidden md:block absolute left-[33.333%] -translate-x-1/2 top-1.5 w-4 h-4 rounded-full border-[1.5px] border-[#52796F] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#52796F] z-10" />
 
-                        {/* 1. Question: first on mobile, right of line on desktop */}
-                        {paper.question && (
-                            <blockquote class="md:col-start-5 md:col-span-8 md:mb-2">
-                                <p class="text-base sm:text-lg font-medium text-neutral-900 leading-snug">
-                                    {paper.question}
-                                </p>
-                            </blockquote>
-                        )}
-
-                        {/* 2. Figure: below question on mobile, left of line on desktop */}
+                        {/* 1. Figure: left of line on desktop */}
                         {paper.figure && (
-                            <figure class="md:col-start-1 md:row-start-1 md:row-span-2 md:col-span-4 md:pr-2, mt-4">
+                            <figure class="md:col-start-1 md:row-start-1 md:col-span-4 md:pr-2 mt-4">
                                 <img
                                     src={paper.figure}
                                     alt={paper.title}
@@ -172,7 +209,7 @@ const safePapers = Array.isArray(papers) ? papers : [];
                             </figure>
                         )}
 
-                        {/* 3. Metadata, title, authors, abstract, Read more: right of line on desktop */}
+                        {/* 2. Title, tags, question + abstract, Read more: right of line on desktop */}
                         <div class="md:col-start-5 md:col-span-8">
                             {/* {(paper.venue || paper.year) && (
                                 <p class="font-mono text-xs text-[#52796F]">
@@ -204,27 +241,49 @@ const safePapers = Array.isArray(papers) ? papers : [];
                                 </div>
                             )}
 
-                            {paper.abstract && (
+                            {(paper.question || paper.abstract) && (
                                 <p class="mt-4 text-sm sm:text-base text-neutral-700 leading-relaxed max-w-3xl">
+                                    {paper.question && (
+                                        <em class="italic">
+                                            {paper.question}
+                                        </em>
+                                    )}
+                                    {paper.question && paper.abstract
+                                        ? " "
+                                        : ""}
                                     {paper.abstract}
                                 </p>
                             )}
 
-                            {paper.readMoreHref && (
-                                <a
-                                    href={paper.readMoreHref}
-                                    target={
-                                        paper.isExternal ? "_blank" : undefined
-                                    }
-                                    rel={
-                                        paper.isExternal
-                                            ? "noopener noreferrer"
-                                            : undefined
-                                    }
-                                    class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
-                                >
-                                    Read more{paper.isExternal ? " ↗" : " →"}
-                                </a>
+                            {paper.readLinks && paper.readLinks.length > 0 && (
+                                <div class="mt-4 flex flex-wrap items-center gap-4">
+                                    {paper.readLinks.map((link) => (
+                                        <a
+                                            href={link.href}
+                                            title={link.tooltip}
+                                            target={
+                                                link.isExternal
+                                                    ? "_blank"
+                                                    : undefined
+                                            }
+                                            rel={
+                                                link.isExternal
+                                                    ? "noopener noreferrer"
+                                                    : undefined
+                                            }
+                                            class="inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                                        >
+                                            {link.label}
+                                            {link.isExternal ? " ↗" : " →"}
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+
+                            {paper.note && (
+                                <p class="mt-2.5 text-xs text-neutral-500 leading-relaxed font-mono">
+                                    {paper.note}
+                                </p>
                             )}
                         </div>
                     </li>

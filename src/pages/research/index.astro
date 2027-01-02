@@ -1,7 +1,7 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
+import { PILLAR_META, type PillarEntry } from "../../data/pillars";
 import { INTELLIGENT_SYSTEMS_ENTRIES } from "../../data/pillars/intelligent-systems";
-import type { PillarEntry } from "../../data/pillars/types";
 import { getBibById } from "../../data/bibIndex_researchpillars";
 
 const bibById = getBibById();
@@ -10,9 +10,10 @@ const bibById = getBibById();
 const categories = [
     { id: "all", label: "All" },
     { id: "vision", label: "2D/3D vision" },
-    { id: "robotics-control", label: "Robotics and Control" },
-    { id: "medical-ai", label: "Medical AI" },
-    { id: "collectionless-ai", label: "Collectionless AI" },
+    { id: "robotics-control", label: "Autonomous & Agentic Systems" },
+    { id: "medical-ai", label: "Medical Imaging" },
+    { id: "reliability", label: "Reliability" },
+    //{ id: "collectionless-ai", label: "Collectionless AI" },
 ];
 
 // Populate each category tab with its PillarEntry items
@@ -20,41 +21,104 @@ const rawProjects: Record<string, PillarEntry[]> = {
     vision: [],
     "medical-ai": [],
     "robotics-control": INTELLIGENT_SYSTEMS_ENTRIES,
+    reliability: [],
     "collectionless-ai": [],
 };
 
+const getEntryKeys = (entry: PillarEntry): string[] => [
+    ...(entry.bibKey ? [entry.bibKey] : []),
+    ...(Array.isArray(entry.bibKeys) ? entry.bibKeys : []),
+].filter(Boolean);
+
+const getReadLabel = (
+    readLabel: string | string[] | undefined,
+    idx: number,
+    isMulti: boolean,
+) => {
+    if (Array.isArray(readLabel)) {
+        return (
+            readLabel[idx] ??
+            (isMulti ? `Read paper ${idx + 1}` : "Read more")
+        );
+    }
+    return isMulti
+        ? `${readLabel || "Read paper"} ${idx + 1}`
+        : readLabel || "Read more";
+};
+
 const hydrateEntry = (entry: PillarEntry) => {
-    const bib = bibById[entry.bibKey];
-    const readMoreHref =
-        entry.url ||
-        bib?.targetLink ||
-        `/publications#${encodeURIComponent(entry.bibKey)}`;
+    const keys = getEntryKeys(entry);
+    const resolvedBibs = keys.map((key) => ({ key, bib: bibById[key] }));
+    const firstBib = resolvedBibs[0]?.bib;
+    const isMulti = keys.length >= 2;
+
+    const title = isMulti
+        ? (entry.title ?? firstBib?.title ?? keys[0] ?? "")
+        : (firstBib?.title ?? entry.title ?? keys[0] ?? "");
+
+    const readLinks = entry.url
+        ? [
+              {
+                  href: entry.url,
+                  label: getReadLabel(entry.read_label, 0, false),
+                  isExternal: true,
+                  tooltip: title,
+              },
+          ]
+        : resolvedBibs.map(({ key, bib }, idx) => ({
+              href:
+                  bib?.targetLink ||
+                  `/publications#${encodeURIComponent(key)}`,
+              label: getReadLabel(entry.read_label, idx, isMulti),
+              isExternal: Boolean(bib?.targetLink),
+              tooltip: bib?.title ?? key,
+          }));
+
     return {
         ...entry,
-        title: bib?.title ?? entry.bibKey,
-        authorsText: bib?.authorsText ?? "",
-        venue: bib?.venue ?? "",
-        year: bib?.year ?? "",
-        readMoreHref,
-        isExternal: Boolean(entry.url || bib?.targetLink),
+        title,
+        authorsText: firstBib?.authorsText ?? "",
+        venue: firstBib?.venue ?? "",
+        year: firstBib?.year ?? "",
+        readLinks,
+        readMoreHref: readLinks[0]?.href ?? "",
+        isExternal: readLinks[0]?.isExternal ?? false,
     };
 };
 
-const allUniqueEntries = Array.from(
-    new Map(
-        Object.values(rawProjects)
-            .flat()
-            .map((entry) => [entry.bibKey, entry]),
-    ).values(),
-);
+const dedupeEntries = (entries: PillarEntry[]) =>
+    Array.from(
+        new Map(
+            entries.map((entry, idx) => {
+                const keys = getEntryKeys(entry);
+                return [
+                    keys.length > 0
+                        ? keys.join(",")
+                        : entry.title || `entry-${idx}`,
+                    entry,
+                ];
+            }),
+        ).values(),
+    );
+
+const allUniqueEntries = dedupeEntries([
+    ...Object.values(rawProjects).flat(),
+    ...Object.values(PILLAR_META).flatMap((pillar) => pillar.entries),
+]);
 
 const projects = Object.fromEntries(
-    categories.map(({ id }) => [
-        id,
-        (id === "all" ? allUniqueEntries : rawProjects[id] || []).map(
-            hydrateEntry,
-        ),
-    ]),
+    categories.map(({ id }) => {
+        const list =
+            id === "all"
+                ? allUniqueEntries
+                : dedupeEntries([
+                      ...(rawProjects[id] || []),
+                      ...allUniqueEntries.filter((entry) =>
+                          entry.tabs?.includes(id),
+                      ),
+                  ]);
+        return [id, list.map(hydrateEntry)];
+    }),
 );
 ---
 
@@ -104,17 +168,12 @@ const projects = Object.fromEntries(
                                             : "md:col-span-12"
                                     }
                                 >
-                                    {project.year && (
-                                        <p class="font-mono text-sm text-[#52796F] tracking-wide">
-                                            {project.year}
-                                        </p>
-                                    )}
-
-                                    {project.question && (
-                                        <p class="mt-1 text-base sm:text-lg font-medium text-neutral-900 leading-snug">
-                                            {project.question}
-                                        </p>
-                                    )}
+                                    {project.types &&
+                                        project.types.length > 0 && (
+                                            <p class="font-mono text-sm text-[#d96b4d] tracking-wide">
+                                                {project.types.join(" · ")}
+                                            </p>
+                                        )}
 
                                     <h3 class="mt-1 text-base sm:text-xl font-medium text-neutral-900 leading-tight tracking-tight wrap-break-words">
                                         {project.isExternal ? (
@@ -144,42 +203,87 @@ const projects = Object.fromEntries(
                                             </div>
                                         )}
 
-                                    {project.abstract && (
+                                    {(project.question || project.abstract) && (
                                         <p class="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
+                                            {project.question && (
+                                                <em class="italic">
+                                                    {project.question}
+                                                </em>
+                                            )}
+                                            {project.question &&
+                                            project.abstract
+                                                ? " "
+                                                : ""}
                                             {project.abstract}
                                         </p>
                                     )}
 
-                                    {project.readMoreHref && (
-                                        <a
-                                            href={project.readMoreHref}
-                                            target={
-                                                project.isExternal
-                                                    ? "_blank"
-                                                    : undefined
-                                            }
-                                            rel={
-                                                project.isExternal
-                                                    ? "noopener noreferrer"
-                                                    : undefined
-                                            }
-                                            class="mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
-                                        >
-                                            Read more
-                                            <svg
-                                                class="w-3.5 h-3.5"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                viewBox="0 0 24 24"
-                                            >
-                                                <path
-                                                    stroke-linecap="round"
-                                                    stroke-linejoin="round"
-                                                    stroke-width="1.5"
-                                                    d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
-                                                />
-                                            </svg>
-                                        </a>
+                                    {(project.readLinks.length > 0 ||
+                                        project.code_url) && (
+                                        <div class="mt-3 flex flex-wrap items-center gap-4">
+                                            {project.readLinks.map((link) => (
+                                                <a
+                                                    href={link.href}
+                                                    title={link.tooltip}
+                                                    target={
+                                                        link.isExternal
+                                                            ? "_blank"
+                                                            : undefined
+                                                    }
+                                                    rel={
+                                                        link.isExternal
+                                                            ? "noopener noreferrer"
+                                                            : undefined
+                                                    }
+                                                    class="inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+                                                >
+                                                    {link.label}
+                                                    <svg
+                                                        class="w-3.5 h-3.5"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            stroke-width="1.5"
+                                                            d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
+                                                        />
+                                                    </svg>
+                                                </a>
+                                            ))}
+
+                                            {project.code_url && (
+                                                <a
+                                                    href={project.code_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+                                                >
+                                                    Code
+                                                    <svg
+                                                        class="w-3.5 h-3.5"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            stroke-width="1.5"
+                                                            d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
+                                                        />
+                                                    </svg>
+                                                </a>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {project.note && (
+                                        <p class="mt-2.5 text-xs text-neutral-500 leading-relaxed font-mono">
+                                            {project.note}
+                                        </p>
                                     )}
                                 </div>
 
