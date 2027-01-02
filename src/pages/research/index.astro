@@ -1,0 +1,282 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import { INTELLIGENT_SYSTEMS_ENTRIES } from "../../data/pillars/intelligent-systems";
+import type { PillarEntry } from "../../data/pillars/types";
+import { getBibById } from "../../data/bibIndex_researchpillars";
+
+const bibById = getBibById();
+
+// Tab Metadata & Category Icons
+const categories = [
+    {
+        id: "vision",
+        label: "2D/3D vision",
+        icon: "M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z M15 12a3 3 0 11-6 0 3 3 0 016 0z",
+    },
+    {
+        id: "medical-ai",
+        label: "Medical AI",
+        icon: "M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z",
+    },
+    {
+        id: "robotics-control",
+        label: "Robotics and Control",
+        icon: "M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z",
+    },
+    {
+        id: "collectionless-ai",
+        label: "Collectionless AI",
+        icon: "M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z",
+    },
+];
+
+// Populate each category tab with its PillarEntry items
+const rawProjects: Record<string, PillarEntry[]> = {
+    vision: [],
+    "medical-ai": [],
+    "robotics-control": INTELLIGENT_SYSTEMS_ENTRIES,
+    "collectionless-ai": [],
+};
+
+const projects = Object.fromEntries(
+    categories.map(({ id }) => [
+        id,
+        (rawProjects[id] || []).map((entry) => {
+            const bib = bibById[entry.bibKey];
+            const readMoreHref =
+                entry.url ||
+                bib?.targetLink ||
+                `/publications#${encodeURIComponent(entry.bibKey)}`;
+            return {
+                ...entry,
+                title: bib?.title ?? entry.bibKey,
+                authorsText: bib?.authorsText ?? "",
+                venue: bib?.venue ?? "",
+                year: bib?.year ?? "",
+                readMoreHref,
+                isExternal: Boolean(entry.url || bib?.targetLink),
+            };
+        }),
+    ]),
+);
+---
+
+<MainLayout title="Projects — Abdur R. Fayjie">
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        <!-- Tab Controls (matches /publications) -->
+        <div class="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-none snap-x mb-8">
+            {categories.map((cat, index) => {
+                const count = projects[cat.id]?.length || 0;
+                return (
+                    <button
+                        data-tab-target={cat.id}
+                        class={`tab-btn snap-start shrink-0 flex items-center justify-between transition-all duration-200
+                   md:min-w-47 md:w-auto md:h-18 md:p-3 md:rounded-sm md:flex-col-reverse md:items-start md:justify-between
+                   h-9 px-4 rounded-full flex-row gap-2
+                   border text-sm font-mono tracking-tight cursor-pointer
+                   ${
+                       index === 0
+                           ? "is-active border-neutral-900 bg-neutral-900 text-white shadow-sm"
+                           : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400"
+                   }`}
+                    >
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-medium whitespace-nowrap text-xs md:text-xs">
+                                {cat.label}
+                            </span>
+                            <span class="text-[10px] opacity-60">
+                                ({count})
+                            </span>
+                        </div>
+                        <svg
+                            class="hidden md:block w-4 h-4 transition-colors"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d={cat.icon}
+                            />
+                        </svg>
+                    </button>
+                );
+            })}
+        </div>
+
+        <!-- Category Content Panels -->
+        {Object.entries(projects).map(([categoryKey, items], index) => (
+            <div
+                id={`panel-${categoryKey}`}
+                class={`tab-panel ${index !== 0 ? "hidden" : ""}`}
+            >
+                {items.length === 0 ? (
+                    <p class="text-sm font-mono text-neutral-400 py-6">
+                        No entries in this category yet.
+                    </p>
+                ) : (
+                    /* Timeline layout matching /publications */
+                    <ol class="relative ml-3 border-l border-[#52796F]/60 space-y-12 py-2">
+                        {items.map((project) => (
+                            <li class="group relative pl-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                                <!-- Marker: hollow by default, filled on hover -->
+                                <span class="absolute left-[-8.5px] top-0.5 w-4 h-4 rounded-full border-[1.5px] border-[#52796F] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#52796F]" />
+
+                                <div
+                                    class={
+                                        project.figure
+                                            ? "md:col-span-8"
+                                            : "md:col-span-12"
+                                    }
+                                >
+                                    {project.year && (
+                                        <p class="font-mono text-sm text-[#52796F] tracking-wide">
+                                            {project.year}
+                                        </p>
+                                    )}
+
+                                    {project.question && (
+                                        <p class="mt-1 text-base sm:text-lg font-medium text-neutral-900 leading-snug">
+                                            {project.question}
+                                        </p>
+                                    )}
+
+                                    <h3 class="mt-1 text-base sm:text-xl font-medium text-neutral-900 leading-tight tracking-tight wrap-break-words">
+                                        {project.isExternal ? (
+                                            <a
+                                                href={project.readMoreHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="hover:text-[#52796F] transition-colors"
+                                            >
+                                                {project.title}
+                                            </a>
+                                        ) : (
+                                            project.title
+                                        )}
+                                    </h3>
+
+                                    {project.hash &&
+                                        project.hash.length > 0 && (
+                                            <div class="mt-2 flex flex-wrap gap-2">
+                                                {project.hash.map((tag) => (
+                                                    <span class="inline-block rounded bg-[#52796F]/10 px-2 py-0.5 font-mono text-xs font-medium tracking-normal text-[#52796F]">
+                                                        {tag.startsWith("#")
+                                                            ? tag
+                                                            : `#${tag}`}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                    {project.abstract && (
+                                        <p class="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">
+                                            {project.abstract}
+                                        </p>
+                                    )}
+
+                                    {project.readMoreHref && (
+                                        <a
+                                            href={project.readMoreHref}
+                                            target={
+                                                project.isExternal
+                                                    ? "_blank"
+                                                    : undefined
+                                            }
+                                            rel={
+                                                project.isExternal
+                                                    ? "noopener noreferrer"
+                                                    : undefined
+                                            }
+                                            class="mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+                                        >
+                                            Read more
+                                            <svg
+                                                class="w-3.5 h-3.5"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    stroke-width="1.5"
+                                                    d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
+                                                />
+                                            </svg>
+                                        </a>
+                                    )}
+                                </div>
+
+                                {project.figure && (
+                                    <figure class="md:col-span-4">
+                                        <img
+                                            src={project.figure}
+                                            alt={project.title}
+                                            referrerpolicy="no-referrer"
+                                            class="w-full h-auto rounded border border-neutral-200 object-cover bg-white"
+                                        />
+                                    </figure>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </div>
+        ))}
+    </main>
+</MainLayout>
+
+<script>
+    function setupTabs() {
+        const buttons =
+            document.querySelectorAll<HTMLButtonElement>(".tab-btn");
+        const panels = document.querySelectorAll<HTMLDivElement>(".tab-panel");
+
+        buttons.forEach((btn) => {
+            btn.onclick = () => {
+                const target = btn.getAttribute("data-tab-target");
+
+                buttons.forEach((b) => {
+                    b.classList.remove(
+                        "is-active",
+                        "border-neutral-900",
+                        "bg-neutral-900",
+                        "text-white",
+                        "shadow-sm",
+                    );
+                    b.classList.add(
+                        "border-neutral-300",
+                        "bg-white",
+                        "text-neutral-700",
+                    );
+                });
+
+                btn.classList.add(
+                    "is-active",
+                    "border-neutral-900",
+                    "bg-neutral-900",
+                    "text-white",
+                    "shadow-sm",
+                );
+                btn.classList.remove(
+                    "border-neutral-300",
+                    "bg-white",
+                    "text-neutral-700",
+                );
+
+                panels.forEach((panel) => {
+                    panel.classList.toggle(
+                        "hidden",
+                        panel.id !== `panel-${target}`,
+                    );
+                });
+            };
+        });
+    }
+
+    setupTabs();
+    document.addEventListener("astro:page-load", setupTabs);
+</script>

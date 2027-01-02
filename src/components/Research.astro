@@ -4,18 +4,18 @@
 
 const researchPillars = [
   {
-    id: "learning",
-    title: "Learning",
-    description:
-      "few-shot learning; semi-supervised learning; reinforcement learning; domain adaptation; learning under distributional shifts; limited supervision.",
-    link: "/research/learning",
-  },
-  {
     id: "perception-vision",
     title: "Perception",
     description:
       "2D/3D visual understanding; medical image analysis (CT/MRI/histopathology); point cloud perception; object detection and tracking, classification & segmentation; multimodel perception.",
     link: "/research/perception-vision",
+  },
+  {
+    id: "learning",
+    title: "Learning",
+    description:
+      "few-shot learning; semi-supervised learning; reinforcement learning; domain adaptation; learning under distributional shifts; limited supervision; collectionless-AI.",
+    link: "/research/learning",
   },
   {
     id: "intelligent-systems",
@@ -27,7 +27,7 @@ const researchPillars = [
   {
     id: "precision",
     title: "Precision",
-    description: "uncertainty quantification; calibration; explainability",
+    description: "uncertainty quantification; calibration; explainability.",
     link: "/research/precision",
   },
 ];
@@ -91,28 +91,31 @@ const researchPillars = [
                 <p class="mt-2.5 text-sm text-neutral-600 leading-relaxed">
                   {pillar.description}
                 </p>
-                <a
-                  href={pillar.link}
-                  class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
-                >
-                  Explore more
-                  <svg
-                    class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.5"
-                      d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-                    />
-                  </svg>
-                </a>
               </li>
             ))}
           </ol>
+
+          <div class="mt-8 pl-10 md:pl-0">
+            <a
+              href="/research"
+              class="group inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+            >
+              Explore all projects
+              <svg
+                class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </div>

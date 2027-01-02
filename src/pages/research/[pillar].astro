@@ -1,36 +1,55 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { PUBLICATIONS, type ResearchPillar } from "../../data/publications";
+import { PILLAR_META, type ResearchPillar } from "../../data/pillars";
+import { getBibById } from "../../data/bibIndex_researchpillars";
 
 export function getStaticPaths() {
-    const pillars: { slug: ResearchPillar; label: string }[] = [
-        { slug: "learning", label: "Learning" },
-        { slug: "perception-vision", label: "Perception & Vision" },
-        { slug: "intelligent-systems", label: "Intelligent Systems" },
-        { slug: "precision", label: "Precision" },
-    ];
+    const bibById = getBibById();
+    const slugs = Object.keys(PILLAR_META) as ResearchPillar[];
 
-    const allPubs = Array.isArray(PUBLICATIONS) ? PUBLICATIONS : [];
+    return slugs.map((slug) => {
+        const { label, entries } = PILLAR_META[slug];
 
-    return pillars.map(({ slug, label }) => ({
-        params: { pillar: slug },
-        props: {
-            pillarSlug: slug,
-            pillarLabel: label,
-            papers: allPubs.filter(
-                (pub) =>
-                    Array.isArray(pub?.pillars) && pub.pillars.includes(slug),
-            ),
-        },
-    }));
+        const papers = entries.map((entry) => {
+            const bib = bibById[entry.bibKey];
+            if (!bib) {
+                console.warn(
+                    `[pillar:${slug}] Missing bibKey in publications.bib: "${entry.bibKey}"`,
+                );
+            }
+
+            return {
+                ...entry,
+                title: bib?.title ?? entry.bibKey,
+                authorsText: bib?.authorsText ?? "",
+                venue: bib?.venue ?? "",
+                year: bib?.year ?? "",
+                issue: bib?.issue ?? "",
+                readMoreHref:
+                    entry.url ||
+                    bib?.targetLink ||
+                    `/publications#${encodeURIComponent(entry.bibKey)}`,
+                isExternal: Boolean(entry.url || bib?.targetLink),
+            };
+        });
+
+        return {
+            params: { pillar: slug },
+            props: {
+                pillarSlug: slug,
+                pillarLabel: label,
+                papers,
+            },
+        };
+    });
 }
 
-const { pillarLabel = "Research", papers = [] } = Astro.props;
+const { pillarSlug, pillarLabel = "Research", papers = [] } = Astro.props;
 const safePapers = Array.isArray(papers) ? papers : [];
 ---
 
 <MainLayout title={`${pillarLabel} — Research`}>
-    <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <a
             href="/#research"
             class="inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
@@ -38,59 +57,179 @@ const safePapers = Array.isArray(papers) ? papers : [];
             ← Back to research overview
         </a>
 
-        <h1 class="mt-4 text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900">
-            {pillarLabel}
-        </h1>
-
-        <div class="mt-10 space-y-12">
-            {safePapers.length === 0 ? (
-                <p class="text-sm font-mono text-neutral-500 border-t border-neutral-200 pt-8">
-                    Selected papers for this pillar will be added soon.
+        {pillarSlug === "intelligent-systems" && (
+            <div class="mt-6 mb-10 max-w-7xl">
+                <h3 class="font-base text-lg tracking-wider text-[#52796F] mb-2">
+                    Deep Learning based Smart Self-Driving Vehicle for
+                    Autonomous Navigation and Obstacle Avoidance in an Unknown
+                    Environment.
+                </h3>
+                <p class="text-sm sm:text-base text-neutral-700 leading-relaxed">
+                    My master's thesis proposes a hybrid autonomous driving and
+                    Advanced Driver Assistance System (ADAS) that employs an
+                    end-to-end Convolutional Neural Network (CNN) for lane
+                    keeping and obstacle avoidance while retaining the
+                    capability for human intervention. The system integrates
+                    CNN-based perception with SLAM, utilizing RGB cameras,
+                    LiDAR, and IMU sensors for real-time object detection,
+                    vehicle localization, and environmental mapping,
+                    particularly in GPS-denied environments. Furthermore, it
+                    introduces a Virtual-to-Real-World Driving framework that
+                    leverages Unity ML-Agents simulation data and image
+                    augmentation techniques to mitigate the
+                    simulation-to-real-world domain gap. The overall approach
+                    emphasizes safe autonomous navigation, driver assistance,
+                    human-in-the-loop control, real-time environmental
+                    perception, and simulation-based model training.
                 </p>
-            ) : (
-                safePapers.map((pub) => (
-                    <article class="border-t border-neutral-200 pt-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                        <div class="md:col-span-8">
-                            <p class="font-mono text-xs text-[#52796F]">
-                                {pub.venue} · {pub.year}
-                            </p>
-                            <h2 class="mt-1 text-xl font-medium text-neutral-900">
-                                {pub.title}
-                            </h2>
-                            <p class="mt-1 font-mono text-xs text-neutral-600">
-                                {pub.authors}
-                            </p>
+                <div class="mt-6 mb-10 max-w-7xl">
+                    <a
+                        href="/files/master_thesis_abdurrfayjie.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                    >
+                        Read the thesis ↗
+                    </a>
+                    <p class="mt-2 text-xs sm:text-xs text-neutral-600 leading-relaxed">
+                        If you use this work, cite as:{" "}
+                        <span class="font-mono text-neutral-800">
+                            "Fayjie, A.R., (2018). Deep Learning based Smart
+                            Self-Driving Vehicle for Autonomous Navigation and
+                            Obstacle Avoidance in an Unknown Environment.
+                            Master’s Thesis, KSNU, South Korea."
+                        </span>
+                    </p>
+                    <p class="text-sm mt-6 sm:text-base text-neutral-700 leading-relaxed">
+                        At CAIAS in 2017, this work involved experimenting with
+                        a prototype autonomous driving system built from
+                        scratch. I also became part of the Sim-to-Real research
+                        initiative for autonomous drones, exploring
+                        simulation-based learning, domain adaptation, and the
+                        transfer of intelligent control policies from virtual
+                        environments to real-world applications. Today, I see a
+                        strong connection between Generative AI and the
+                        advancement of intelligent autonomous systems,
+                        particularly through realistic synthetic data
+                        generation, more sophisticated simulation environments,
+                        and bridging the sim-to-real gap. Emerging approaches
+                        such as diffusion models, GANs, and vision-language
+                        models offer exciting opportunities to develop more
+                        robust, adaptive, and reliable AI-driven systems.
+                    </p>
+                </div>
+            </div>
+        )}
 
-                            {pub.abstract && (
-                                <p class="mt-4 text-sm sm:text-base text-neutral-700 leading-relaxed">
-                                    {pub.abstract}
+        <header class="mt-4 pb-6 border-neutral-200 flex flex-wrap items-end justify-between gap-4">
+            <!-- <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900">
+                {pillarLabel}
+            </h1> -->
+            <!-- <p class="font-mono text-xs text-neutral-500">
+                {safePapers.length}{" "}
+                {safePapers.length === 1 ? "paper" : "papers"}
+            </p> -->
+        </header>
+
+        {safePapers.length === 0 ? (
+            <p class="mt-10 text-sm font-mono text-neutral-500">
+                Selected papers for this pillar will be added soon.
+            </p>
+        ) : (
+            <ol class="relative mt-10 ml-3 border-l border-[#52796F]/60 md:ml-0 md:border-l-0 space-y-12 py-2">
+                {/* Desktop vertical line positioned between the figure (col 1-4) and content (col 5-12) */}
+                <span
+                    aria-hidden="true"
+                    class="hidden md:block absolute top-0 bottom-0 left-[33.333%] w-px bg-[#52796F]/60"
+                />
+
+                {safePapers.map((paper) => (
+                    <li class="group relative pl-8 md:pl-0 grid grid-cols-1 md:grid-cols-12 gap-y-4 md:gap-y-2 md:gap-x-10 items-start">
+                        {/* Mobile dot marker (left edge) */}
+                        <span class="md:hidden absolute left-[-8.5px] top-1 w-4 h-4 rounded-full border-[1.5px] border-[#52796F] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#52796F]" />
+
+                        {/* Desktop dot marker (centered on the vertical line at 33.333%) */}
+                        <span class="hidden md:block absolute left-[33.333%] -translate-x-1/2 top-1.5 w-4 h-4 rounded-full border-[1.5px] border-[#52796F] bg-[#F9F8F6] transition-colors duration-200 group-hover:bg-[#52796F] z-10" />
+
+                        {/* 1. Question: first on mobile, right of line on desktop */}
+                        {paper.question && (
+                            <blockquote class="md:col-start-5 md:col-span-8 md:mb-2">
+                                <p class="text-base sm:text-lg font-medium text-neutral-900 leading-snug">
+                                    {paper.question}
                                 </p>
-                            )}
+                            </blockquote>
+                        )}
 
-                            {pub.url && (
-                                <a
-                                    href={pub.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
-                                >
-                                    Read more ↗
-                                </a>
-                            )}
-                        </div>
-
-                        {pub.figure && (
-                            <figure class="md:col-span-4">
+                        {/* 2. Figure: below question on mobile, left of line on desktop */}
+                        {paper.figure && (
+                            <figure class="md:col-start-1 md:row-start-1 md:row-span-2 md:col-span-4 md:pr-2, mt-4">
                                 <img
-                                    src={pub.figure}
-                                    alt={pub.title}
-                                    class="w-full h-auto rounded border border-neutral-200 object-cover"
+                                    src={paper.figure}
+                                    alt={paper.title}
+                                    referrerpolicy="no-referrer"
+                                    class="w-full h-auto rounded border border-neutral-200 object-cover bg-white"
                                 />
                             </figure>
                         )}
-                    </article>
-                ))
-            )}
-        </div>
+
+                        {/* 3. Metadata, title, authors, abstract, Read more: right of line on desktop */}
+                        <div class="md:col-start-5 md:col-span-8">
+                            {/* {(paper.venue || paper.year) && (
+                                <p class="font-mono text-xs text-[#52796F]">
+                                    {[paper.venue, paper.issue, paper.year]
+                                        .filter(Boolean)
+                                        .join(" · ")}
+                                </p>
+                            )} */}
+
+                            <h3 class="mt-1 text-base sm:text-lg font-medium text-neutral-900 leading-snug">
+                                {paper.title}
+                            </h3>
+
+                            {/* {paper.authorsText && (
+                                <p class="mt-1 font-mono text-xs text-neutral-600">
+                                    {paper.authorsText}
+                                </p>
+                            )} */}
+
+                            {paper.hash && paper.hash.length > 0 && (
+                                <div class="flex flex-wrap gap-2 mb-2">
+                                    {paper.hash.map((tag) => (
+                                        <span class="font-mono text-xs text-[#52796F]">
+                                            {tag.startsWith("#")
+                                                ? tag
+                                                : `#${tag}`}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            {paper.abstract && (
+                                <p class="mt-4 text-sm sm:text-base text-neutral-700 leading-relaxed max-w-3xl">
+                                    {paper.abstract}
+                                </p>
+                            )}
+
+                            {paper.readMoreHref && (
+                                <a
+                                    href={paper.readMoreHref}
+                                    target={
+                                        paper.isExternal ? "_blank" : undefined
+                                    }
+                                    rel={
+                                        paper.isExternal
+                                            ? "noopener noreferrer"
+                                            : undefined
+                                    }
+                                    class="mt-4 inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                                >
+                                    Read more{paper.isExternal ? " ↗" : " →"}
+                                </a>
+                            )}
+                        </div>
+                    </li>
+                ))}
+            </ol>
+        )}
     </section>
 </MainLayout>
