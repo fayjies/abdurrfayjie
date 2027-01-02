@@ -10,22 +10,22 @@ const photoSize = "w-full h-full"; // Change width/height dimensions here
 <div id="biography" class="relative z-10 scroll-mt-16 mt-16 mb-12">
     <!-- Grid container placing photo on the left and heading + paragraphs on the right -->
     <div class="flex flex-col md:flex-row gap-10 lg:gap-14 items-start">
-        <!-- Larger Biography Portrait on the left (Configurable Rotatable Organic Shape) md:-ml-20 to make photo left -->
+        <!-- Larger Biography Portrait on the left (Configurable Rotatable Organic Shape) -->
         <div
             id="bio-photo-container"
-            class="shrink-0 relative w-full md:w-100 flex justify-center md:justify-start md:-ml-26 mt-10 overflow-hidden md:overflow-visible"
+            class="shrink-0 relative w-120 sm:w-120 md:w-90 aspect-square mx-auto md:mx-0 flex justify-center md:justify-start md:-ml-26 mt-6 md:mt-10 overflow-visible"
         >
             <div
-                class={`relative ${photoSize} organic-circle-shape shadow-sm transition-transform duration-500 hover:scale-[1.02]`}
-                style={`transform: rotate(${shapeRotation_bio});`}
+                class={`relative ${photoSize} aspect-square organic-circle-shape shadow-sm transition-transform duration-500 hover:scale-[1.02]`}
+                style={`transform: rotate(${shapeRotation_bio}) scale(0.94);`}
             >
                 <div class="w-full h-full overflow-hidden bg-[#F9F8F6] organic-circle-shape">
                     <!-- IMAGE (Counter-rotated using calc so your portrait stays upright regardless of the shape angle) -->
                     <img
                         src="/profile_big.png"
                         alt="Abdur R. Fayjie"
-                        class="w-full h-full object-cover grayscale contrast-105"
-                        style={`transform: rotate(calc(${shapeRotation_bio} * -1)) scale(1.15);`}
+                        class="w-full h-full object-cover object-top grayscale contrast-105"
+                        style={`transform: rotate(calc(${shapeRotation_bio} * -1)) scale(1.18);`}
                     />
                 </div>
             </div>
@@ -40,7 +40,7 @@ const photoSize = "w-full h-full"; // Change width/height dimensions here
                 </span>
             </h1>
 
-            <div class="space-y-6 text-neutral-600 leading-relaxed text-base">
+            <div class="space-y-6 text-neutral-600 md:-ml-10 leading-relaxed text-base">
                 <p>
                     Dr. Abdur R. Fayjie is an Applied AI scientist and robotics
                     engineer working across computer vision, medical imaging,
