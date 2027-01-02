@@ -52,7 +52,7 @@ body {
     html.dark body {
         color: #EBE8E3;
         background-color: #1C1714;
-        background-image: radial-gradient(rgba(235, 232, 227, 0.1) 0.65px, transparent 0.65px);
+        background-image: radial-gradient(rgba(235, 232, 227, 0.13) 0.65px, transparent 0.65px);
         background-size: 6px 6px;
     }
 }
@@ -292,17 +292,59 @@ html.dark .robo-frame__img {
 }
 
 html.dark .data-frame::before {
-    mix-blend-mode: soft-light;
-    opacity: 0.65;
+    background-image:
+        radial-gradient(rgba(28, 23, 20, 0.42) 1px, transparent 1px),
+        linear-gradient(90deg,
+            rgba(28, 23, 20, 0.34) 0%,
+            rgba(82, 121, 111, 0.16) 55%,
+            rgba(28, 23, 20, 0.14) 95%);
+    background-size:
+        5px 5px,
+        100% 100%;
+    mix-blend-mode: normal;
+    opacity: 1;
+}
+
+html.dark .data-frame::after {
+    content: "";
+    position: absolute;
+    inset: 1.5%;
+    z-index: 3;
+    border-radius: 9999px;
+    border: 1px solid rgba(126, 176, 163, 0.55);
+    pointer-events: none;
 }
 
 html.dark .robo-frame::before {
-    opacity: 0.42;
+    background-image:
+        radial-gradient(rgba(14, 116, 144, 0.42) 1px, transparent 1px),
+        linear-gradient(90deg,
+            rgba(28, 23, 20, 0.3) 0%,
+            rgba(14, 116, 144, 0.14) 45%,
+            transparent 85%);
+    background-size:
+        5px 5px,
+        100% 100%;
+    mix-blend-mode: normal;
+    opacity: 1;
+}
+
+html.dark .robo-frame::after {
+    border-color: rgba(34, 211, 238, 0.42);
 }
 
 html.dark .mobile-hero-frame::after {
-    mix-blend-mode: soft-light;
-    opacity: 0.45;
+    background-image:
+        radial-gradient(rgba(28, 23, 20, 0.36) 1.1px, transparent 1.1px),
+        linear-gradient(90deg,
+            rgba(28, 23, 20, 0.28) 0%,
+            rgba(14, 116, 144, 0.12) 50%,
+            rgba(28, 23, 20, 0.12) 90%);
+    background-size:
+        5px 5px,
+        100% 100%;
+    mix-blend-mode: normal;
+    opacity: 1;
 }
 
 html.dark img[src="/photo.png"],
