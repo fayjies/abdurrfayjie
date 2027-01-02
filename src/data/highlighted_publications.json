@@ -5,7 +5,12 @@
         "title": "FALCON: Few-Shot Adversarial Learning for Cross-Domain Medical Image Segmentation",
         "authors": "Fayjie, Abdur R., Kashyap, P., Borah, J., and Vandewalle, P.",
         "venue": "ArXiv (Under Review)",
-        "link": "https://arxiv.org/html/2601.01687v1",
+        "links": [
+            {
+                "label": "Read at arXiv",
+                "url": "https://arxiv.org/html/2601.01687v1"
+            }
+        ],
         "figure": "https://arxiv.org/html/2601.01687v1/cdfss_med_ai.png",
         "description": "Dummy abstract snippet describing the methodology, limited-data adaptation, and empirical improvements over strong baselines."
     },
@@ -15,7 +20,12 @@
         "title": "Few-Shot Segmentation of 3D Point Clouds Under Real-World Distributional Shifts in Railroad Infrastructure",
         "authors": "Fayjie, Abdur R., Lens, M., and Vandewalle, P.",
         "venue": "Sensors",
-        "link": "https://www.mdpi.com/1424-8220/25/4/1072",
+        "links": [
+            {
+                "label": "Read paper",
+                "url": "https://www.mdpi.com/1424-8220/25/4/1072"
+            }
+        ],
         "figure": "https://mdpi-res.com/sensors/sensors-25-01072/article_deploy/html/images/sensors-25-01072-g001-550.jpg",
         "description": "Dummy abstract snippet outlining the agentic perception pipeline and cross-environment robustness evaluations."
     },
@@ -25,7 +35,16 @@
         "title": "Driverless Car: Autonomous Driving Using Deep Reinforcement Learning in Urban Environment",
         "authors": "Fayjie, Abdur R., Hossain, Sabir, Oualid, Doukhi, and Lee, Deok Jin",
         "venue": "15th International Conference on Ubiquitous Robots (UR)",
-        "link": "https://ieeexplore.ieee.org/abstract/document/8441797",
+        "links": [
+            {
+                "label": "Read paper",
+                "url": "https://ieeexplore.ieee.org/abstract/document/8441797"
+            },
+            {
+                "label": "Free pdf",
+                "url": "/files/driverless_car_abdurrfayjie.pdf"
+            }
+        ],
         "figure": "/publication_figs/driverlesscar.gif",
         "description": "Dummy abstract snippet focusing on clinical deployment, calibration, and label-efficient training strategies."
     }

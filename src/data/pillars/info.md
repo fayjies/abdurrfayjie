@@ -3,3 +3,9 @@
 "medical-ai"	Medical Imaging
 "reliability"	Reliability
 "collectionless-ai"	(commented out in categories, key still in rawProjects
+
+
+ datasets: [
+            { label: "BelHouse3D Dataset", url: "https://..." },
+            { label: "Benchmark Split", url: "https://..." },
+        ],

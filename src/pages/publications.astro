@@ -132,15 +132,46 @@ sortedEntries.forEach((entry: any) => {
             getField(tags, "howpublished"),
     );
 
-    const doi = getField(tags, "doi");
-    const url = getField(tags, "url");
-    const targetLink = doi ? `https://doi.org/${doi}` : url;
+    const rawDoi = cleanBibText(getField(tags, "doi"));
+    const doiHref = rawDoi
+        ? rawDoi.startsWith("http")
+            ? rawDoi
+            : `https://doi.org/${rawDoi}`
+        : "";
+    const url = cleanBibText(getField(tags, "url"));
+    const file = cleanBibText(getField(tags, "file"));
+    const targetLink = doiHref || url || file;
 
     const keywords = cleanBibText(getField(tags, "keywords"))
         .toLowerCase()
         .split(/[,;]/)
         .map((k) => k.trim())
         .filter(Boolean);
+
+    const match = ["preprint", "presentation", "talk", "conf", "journal"].find(
+        (k) => keywords.includes(k),
+    );
+    const categoryKey = match ? KEYWORD_TO_CATEGORY[match] : "journals";
+
+    const links: { label: string; href: string }[] = [];
+    const doiHasArxiv = /arxiv/i.test(rawDoi);
+    const urlHasArxiv = /arxiv/i.test(url);
+
+    if (doiHasArxiv) {
+        links.push({ label: "Read arXiv", href: doiHref });
+    } else if (doiHref && url && urlHasArxiv) {
+        links.push({ label: "Read paper", href: doiHref });
+        links.push({ label: "Read at arXiv", href: url });
+    } else if (doiHref || url) {
+        links.push({
+            label: categoryKey === "presentations" ? "Link" : "Read paper",
+            href: doiHref || url,
+        });
+    }
+
+    if (file) {
+        links.push({ label: "Free pdf", href: file });
+    }
 
     const volume = cleanBibText(getField(tags, "volume"));
     const number = cleanBibText(getField(tags, "number"));
@@ -156,18 +187,15 @@ sortedEntries.forEach((entry: any) => {
         venue,
         issue,
         targetLink,
+        links,
         // any keyword that isn't a category keyword becomes a badge
         tags: keywords.filter((k) => !CATEGORY_KEYWORDS.includes(k)),
     };
 
-    const match = ["preprint", "presentation", "talk", "conf", "journal"].find(
-        (k) => keywords.includes(k),
-    );
-
     if (match) {
         // "talk" entries come from talks.json, so skip them here
         if (match !== "talk") {
-            publications[KEYWORD_TO_CATEGORY[match]].push(pubItem);
+            publications[categoryKey].push(pubItem);
         }
     } else {
         publications.journals.push(pubItem);
@@ -300,31 +328,51 @@ sortedEntries.forEach((entry: any) => {
                                     {pub.issue && <> {pub.issue}.</>}
                                 </p>
 
-                                {pub.targetLink && (
-                                    <a
-                                        href={pub.targetLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="relative z-10 mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] cursor-pointer"
-                                    >
-                                        {categoryKey === "presentations" ||
-                                        categoryKey === "researchTalks"
-                                            ? "Link"
-                                            : "Read paper"}
-                                        <svg
-                                            class="w-3.5 h-3.5"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="1.5"
-                                                d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
-                                            />
-                                        </svg>
-                                    </a>
+                                {(pub.links?.length > 0 || pub.targetLink) && (
+                                    <div class="relative z-10 mt-3 flex flex-wrap items-center gap-4">
+                                        {(pub.links?.length > 0
+                                            ? pub.links
+                                            : [
+                                                  {
+                                                      label:
+                                                          categoryKey ===
+                                                              "presentations" ||
+                                                          categoryKey ===
+                                                              "researchTalks"
+                                                              ? "Link"
+                                                              : "Read paper",
+                                                      href: pub.targetLink,
+                                                  },
+                                              ]
+                                        ).map(
+                                            (link: {
+                                                label: string;
+                                                href: string;
+                                            }) => (
+                                                <a
+                                                    href={link.href}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-1.5 font-mono text-sm text-[#52796F] hover:text-[#d96b4d] transition-colors cursor-pointer"
+                                                >
+                                                    {link.label}
+                                                    <svg
+                                                        class="w-3.5 h-3.5"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            stroke-width="1.5"
+                                                            d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
+                                                        />
+                                                    </svg>
+                                                </a>
+                                            ),
+                                        )}
+                                    </div>
                                 )}
                             </li>
                         ))}

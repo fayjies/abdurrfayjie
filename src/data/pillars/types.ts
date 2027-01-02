@@ -16,6 +16,8 @@ export interface PillarEntry {
     hash?: string[];
     figure?: string;
     url?: string;
+    doc_url?: string | string[];
     read_label?: string | string[];
     code_url?: string;
+    datasets?: { label: string; url: string }[];
 }

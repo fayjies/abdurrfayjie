@@ -22,7 +22,8 @@ export const PERCEPTION_VISION_ENTRIES: PillarEntry[] = [
         read_label: "Read paper",
         hash: ["segmentation", "few_shot_learning", "adversarial_learning", "transfer_learning", "cross_domain", "domain_adaptation", "CT", "MRI"],
         tabs: ["medical-ai"],
-        types: ["Perception", "Learning"]
+        types: ["Perception", "Learning"],
+        doc_url: "https://arxiv.org/pdf/2601.01687"
     },
     {
         bibKeys: ["Fayjie2025Railroad", "FayjieEI"],
@@ -58,9 +59,51 @@ export const PERCEPTION_VISION_ENTRIES: PillarEntry[] = [
         tabs: ["vision"],
         hash: ["representation_learning", "auxiliary_task", "self_supervised", "semi_supervised", "few_shot_learning", "segmentation"],
         read_label: ["Read paper"],
-        types: ["Perception", "Learning"]
+        types: ["Perception", "Learning"],
+        url: "https://arxiv.org/pdf/2003.08462",
+        code_url: "https://github.com/fayjies/FSMS-Surrogate"
+    },
+    {
+        bibKey: "BelHouse3D",
+        question: "",
+        abstract: "Introduced BelHouse3D, a synthetic 3D point cloud dataset for indoor scene semantic segmentation, designed to address the scarcity of realistic 3D benchmarking datasets. Constructed using real-world references from 32 houses in Belgium, the dataset captures realistic indoor environments while incorporating occlusion-based test scenarios to evaluate model robustness under out-of-distribution (OOD) conditions. The study benchmarks popular point-based semantic segmentation methods under these challenging settings, providing insights into their generalization capabilities beyond the conventional IID assumption and supporting the development of more robust and generalizable 3D vision models.",
+        figure: "https://github.com/fayjies/BelHouse3D/raw/main/docs/figs/teaser.png",
+        hash: ["dataset", "indoor", "3d", "point_cloud", "semantic_segmentation", "out_of_distribution", "generalization", "data_generation"],
+        read_label: ["Read paper"],
+        tabs: ["vision"],
+        code_url: "https://github.com/fayjies/BelHouse3D",
+        types: ["Perception", "Learning"],
+        url: "https://arxiv.org/pdf/2411.13251"
+    },
+
+    {
+        bibKey: "FocDepthFormer",
+        question: "",
+        abstract: "Developed FocDepthFormer, a Transformer-based network for depth estimation from variable-length focal image stacks, combining self-attention, LSTM-based feature aggregation, and a multi-scale CNN encoder. On the DDFF 12-Scene benchmark, it achieves RMSE of 0.0196, Log RMSE of 0.197, AbsRel of 0.161, and 79.06% threshold accuracy (δ < 1.25). On the unseen LightField4D dataset, it achieves 58.90% threshold accuracy and the lowest bumpiness score (1.54) among compared methods, demonstrating promising cross-dataset generalization. It processes a 10-image focal stack in approximately 15 ms.",
+        figure: "https://media.springernature.com/full/springer-static/image/art%3A10.1186%2Fs13104-026-07858-8/MediaObjects/13104_2026_7858_Fig1_HTML.png",
+        hash: ["transformer", "lstm", "multi_scale", "depth_estimation"],
+        read_label: ["Read paper"],
+        tabs: ["vision"],
+        types: ["Perception", "Learning"],
+        url: "https://arxiv.org/pdf/2310.11178",
+        code_url: "https://github.com/fayjies/AttentionFocalStack"
+    },
+
+    {
+        bibKey: "RezaTextureBias",
+        question: "Can reducing texture bias help CNNs generalize better in few - shot semantic segmentation?",
+        abstract: "Introduced DoG-LSTM, a few-shot semantic segmentation framework that promotes shape-aware representations using multi-scale Difference of Gaussians(DoG) and bidirectional convolutional LSTM feature fusion.Evaluated using mean Intersection over Union (mIoU), it achieves 80.8 % (1-shot) and 83.4 % (5-shot) on FSS-1000, and 58.0 % (1-shot) and 60.6 % (5-shot) on PASCAL-5i, demonstrating effective segmentation of unseen classes with limited annotations.",
+        figure: "https://arxiv.org/html/2003.04052v3/Figures_Arxiv/Figure3_pascal_vis.png",
+        hash: ["lstm", "multi_scale", "few_shot_learning", "semantic_segmentation", "bias"],
+        read_label: ["Read paper"],
+        tabs: ["vision"],
+        types: ["Perception", "Learning"],
+        url: "https://arxiv.org/pdf/2003.04052",
+        code_url: "https://github.com/fayjies/fewshot-segmentation"
     },
 
 ];
+
+
 
 

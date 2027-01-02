@@ -447,6 +447,48 @@ const serializedPublicationsData = JSON.stringify(
                     const isSelected = Boolean(
                         activePub && pub.id === activePub.id,
                     );
+                    const pubLinks =
+                        Array.isArray(pub.links) && pub.links.length > 0
+                            ? pub.links.filter((l) => l && l.url)
+                            : pub.link
+                              ? [
+                                    {
+                                        label: pub.read_label || "Read paper",
+                                        url: pub.link,
+                                    },
+                                ]
+                              : [];
+                    const linksHtml =
+                        pubLinks.length > 0
+                            ? `<div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                ${pubLinks
+                                    .map(
+                                        (l) => `<a
+                                            href="${l.url}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onclick="event.stopPropagation()"
+                                            class="inline-flex items-center gap-1.5 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                                        >
+                                            ${l.label || "Read paper"}
+                                            <svg
+                                                class="w-3.5 h-3.5"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    stroke-width="1.5"
+                                                    d="M13.5 6H18v4.5M18 6l-7.5 7.5M10 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V14"
+                                                />
+                                            </svg>
+                                        </a>`,
+                                    )
+                                    .join("")}
+                            </div>`
+                            : "";
                     const li = document.createElement("li");
                     li.className = "group relative cursor-pointer";
                     li.style.paddingLeft = "2.25rem";
@@ -464,19 +506,7 @@ const serializedPublicationsData = JSON.stringify(
                         }">${pub.title}</h3>
                         <p class="mt-1 font-mono text-xs text-neutral-600 leading-relaxed">${pub.authors}</p>
                         <p class="mt-0.5 font-mono text-[11px] text-neutral-400">${pub.venue}</p>
-                        ${
-                            pub.link
-                                ? `<a
-                                    href="${pub.link}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onclick="event.stopPropagation()"
-                                    class="mt-1.5 inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
-                                >
-                                    Read paper ↗
-                                </a>`
-                                : ""
-                        }
+                        ${linksHtml}
                     `;
                     li.onclick = () => {
                         selectedPubId = pub.id;

@@ -48,23 +48,44 @@ export function getStaticPaths() {
                     : readLabel || "Read more";
             };
 
-            const readLinks = entry.url
-                ? [
-                      {
-                          href: entry.url,
-                          label: getReadLabel(entry.read_label, 0, false),
-                          isExternal: true,
-                          tooltip: title,
-                      },
-                  ]
-                : resolvedBibs.map(({ key, bib }, idx) => ({
-                      href:
-                          bib?.targetLink ||
-                          `/publications#${encodeURIComponent(key)}`,
-                      label: getReadLabel(entry.read_label, idx, isMulti),
-                      isExternal: Boolean(bib?.targetLink),
-                      tooltip: bib?.title ?? key,
-                  }));
+            const getDocUrl = (
+                docUrl: string | string[] | undefined,
+                idx: number,
+            ): string => {
+                if (Array.isArray(docUrl)) return docUrl[idx] || "";
+                return idx === 0 ? docUrl || "" : "";
+            };
+
+            const hasDocUrl = Array.isArray(entry.doc_url)
+                ? entry.doc_url.some(Boolean)
+                : Boolean(entry.doc_url);
+
+            const readLinks =
+                entry.url && !hasDocUrl
+                    ? [
+                          {
+                              href: entry.url,
+                              label: getReadLabel(entry.read_label, 0, false),
+                              isExternal: true,
+                              tooltip: title,
+                          },
+                      ]
+                    : resolvedBibs.map(({ key, bib }, idx) => {
+                          const docHref = getDocUrl(entry.doc_url, idx);
+                          return {
+                              href:
+                                  docHref ||
+                                  bib?.targetLink ||
+                                  `/publications#${encodeURIComponent(key)}`,
+                              label: getReadLabel(
+                                  entry.read_label,
+                                  idx,
+                                  isMulti,
+                              ),
+                              isExternal: Boolean(docHref || bib?.targetLink),
+                              tooltip: bib?.title ?? key,
+                          };
+                      });
 
             return {
                 ...entry,
@@ -266,9 +287,12 @@ const safePapers = Array.isArray(papers) ? papers : [];
                                 </p>
                             )}
 
-                            {paper.readLinks && paper.readLinks.length > 0 && (
+                            {((paper.readLinks && paper.readLinks.length > 0) ||
+                                paper.code_url ||
+                                (paper.datasets &&
+                                    paper.datasets.length > 0)) && (
                                 <div class="mt-4 flex flex-wrap items-center gap-4">
-                                    {paper.readLinks.map((link) => (
+                                    {paper.readLinks?.map((link) => (
                                         <a
                                             href={link.href}
                                             title={link.tooltip}
@@ -286,6 +310,26 @@ const safePapers = Array.isArray(papers) ? papers : [];
                                         >
                                             {link.label}
                                             {link.isExternal ? " ↗" : " →"}
+                                        </a>
+                                    ))}
+                                    {paper.code_url && (
+                                        <a
+                                            href={paper.code_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                                        >
+                                            Code ↗
+                                        </a>
+                                    )}
+                                    {paper.datasets?.map((ds) => (
+                                        <a
+                                            href={ds.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center gap-1 font-mono text-xs text-[#52796F] hover:text-[#d96b4d] transition-colors"
+                                        >
+                                            {ds.label} ↗
                                         </a>
                                     ))}
                                 </div>
