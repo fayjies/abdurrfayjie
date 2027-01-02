@@ -42,11 +42,42 @@ const socials = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#F9F8F6"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1C1714"
+      media="(prefers-color-scheme: dark)"
+    />
     <title>{title}</title>
 
+    <!-- Zero-flash adaptive theme bootstrap (follows OS preference unless toggled) -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme =
+            stored === "dark" || stored === "light"
+              ? stored
+              : prefersDark
+                ? "dark"
+                : "light";
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="alternate icon" href="/favicon.svg" />
 
     <!-- Google Fonts: IBM Plex -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,36 +104,77 @@ const socials = [
           </span>
         </a>
 
-        <!-- Desktop Navigation -->
-        <nav
-          id="header-nav"
-          class="hidden sm:flex items-center space-x-3 text-xs font-mono text-[#B0A9A2] tracking-tight"
-        >
-          {links.map(([label, href]) => (
-            <a
-              href={href}
-              data-journey-tab={
-                label === "Publications" ? "publications" : undefined
-              }
-              class="px-3.5 py-1 rounded-full border border-transparent transition hover:text-white aria-[current]:border-[#E26D5C] aria-[current]:text-white"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
+        <!-- Desktop Navigation + Theme Switch + Mobile Menu Button -->
+        <div class="flex items-center gap-3">
+          <nav
+            id="header-nav"
+            class="hidden sm:flex items-center space-x-3 text-xs font-mono text-[#B0A9A2] tracking-tight"
+          >
+            {links.map(([label, href]) => (
+              <a
+                href={href}
+                data-journey-tab={
+                  label === "Publications" ? "publications" : undefined
+                }
+                class="px-3.5 py-1 rounded-full border border-transparent transition hover:text-white aria-[current]:border-[#E26D5C] aria-[current]:text-white"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
 
-        <!-- Mobile Hamburger Button -->
-        <button
-          id="mobile-menu-btn"
-          class="group sm:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.25 rounded-md border border-[#3A3330] hover:border-[#D4A359]/50 transition-colors"
-          aria-label="Toggle navigation menu"
-          aria-expanded="false"
-          aria-controls="mobile-menu-drawer"
-        >
-          <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:translate-y-[6.5px] group-aria-expanded:rotate-45"></span>
-          <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:opacity-0"></span>
-          <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:translate-y-[-6.5px] group-aria-expanded:-rotate-45"></span>
-        </button>
+          <!-- Adaptive Theme Toggle Switch -->
+          <button
+            id="theme-toggle"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Toggle dark theme"
+            title="Toggle light/dark theme"
+            class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-[#3A3330] bg-[#2B2420] p-0.5 transition-colors hover:border-[#D4A359]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A359]/60 cursor-pointer"
+          >
+            <span class="theme-toggle-thumb relative flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#EBE8E3] text-[#201B18] shadow-sm transition-transform duration-200 ease-out">
+              <svg
+                class="theme-icon-sun absolute h-3 w-3 transition-all duration-200"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+              </svg>
+              <svg
+                class="theme-icon-moon absolute h-3 w-3 transition-all duration-200"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </span>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button
+            id="mobile-menu-btn"
+            class="group sm:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.25 rounded-md border border-[#3A3330] hover:border-[#D4A359]/50 transition-colors"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu-drawer"
+          >
+            <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:translate-y-[6.5px] group-aria-expanded:rotate-45"></span>
+            <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:opacity-0"></span>
+            <span class="block w-5 h-[1.5px] bg-[#EBE8E3] transition-all duration-300 group-aria-expanded:translate-y-[-6.5px] group-aria-expanded:-rotate-45"></span>
+          </button>
+        </div>
       </div>
     </header>
     <!-- Mobile Menu (drops down below the sticky header) -->
@@ -132,39 +204,40 @@ const socials = [
     <main class="relative z-0 isolate overflow-x-clip pt-14">
       <slot />
     </main>
-    <!-- 3-Column Footer -->
+    <!-- 3-Column Footer with Matching 6px Micro-Dot Grid -->
     <footer
       id="contact"
-      class="w-full border-t border-[#E5E2DC] bg-transparent text-[#2C2825] font-sans text-sm pt-8 pb-8 -mt-2"
+      class="footer-dot-grid w-full border-t border-[#2E2622] text-[#EBE8E3] font-sans text-sm pt-12 pb-10"
     >
       <div class="max-w-7xl mx-auto px-6 sm:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-[1.2fr_1.5fr_0.8fr] gap-12 lg:gap-20 pb-16">
+        <div class="grid grid-cols-1 md:grid-cols-[1.2fr_1.5fr_0.8fr] gap-12 lg:gap-20 pb-14 border-b border-[#2D2622]">
           <!-- Column 1: Research, Collaborations & Socials -->
           <div class="space-y-6">
-            <h3 class="font-mono text-xs uppercase tracking-wider text-neutral-900 font-semibold">
-              Research & Collaborations
+            <h3 class="font-mono text-xs uppercase tracking-wider text-[#EBE8E3] font-semibold">
+              Research &amp; Collaborations
+              <span class="text-[#E26D5C]">.</span>
             </h3>
 
             <div class="space-y-1">
-              <p class="text-xs text-neutral-600 font-mono -mt-3">
+              <p class="text-xs text-[#A8A098] font-mono">
                 Open to research collaborations and startup/industry challenges.
               </p>
               <a
                 href="mailto:a.fayjie@gmail.com"
-                class="block font-mono text-xs text-neutral-800 hover:text-[#D4A359] transition"
+                class="block font-mono text-xs text-[#EBE8E3] hover:text-[#D4A359] transition"
               >
                 a.fayjie@gmail.com
               </a>
             </div>
 
-            <div class="space-y-1 pt-1 -mt-3">
-              <p class="text-xs text-neutral-600 font-mono">
-                Invited talks, motivational speaking & career guidance
+            <div class="space-y-1 pt-1">
+              <p class="text-xs text-[#A8A098] font-mono">
+                Invited talks, motivational speaking &amp; career guidance
               </p>
               <div class="flex flex-col gap-1 font-mono text-xs">
                 <a
                   href="mailto:fayjie92@gmail.com"
-                  class="text-neutral-800 hover:text-[#D4A359] transition"
+                  class="text-[#EBE8E3] hover:text-[#D4A359] transition"
                 >
                   fayjie92@gmail.com
                 </a>
@@ -172,17 +245,17 @@ const socials = [
                   href="https://www.linkedin.com/in/fayjie92/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-neutral-600 hover:text-[#D4A359] transition inline-flex items-center gap-1"
+                  class="text-[#B5AEA6] hover:text-[#D4A359] transition inline-flex items-center gap-1"
                 >
                   LinkedIn ↗
                 </a>
               </div>
             </div>
 
-            <div class="pt-2 flex items-center gap-4 font-mono text-xs text-neutral-600">
+            <div class="pt-2 flex items-center gap-4 font-mono text-xs text-[#B5AEA6]">
               {socials.map(([label, href, hint], i) => (
                 <>
-                  {i > 0 && <span>·</span>}
+                  {i > 0 && <span class="text-[#5C544D]">·</span>}
                   <a
                     href={href}
                     title={hint}
@@ -202,11 +275,11 @@ const socials = [
 
           <!-- Column 3: Explore Navigation -->
           <div class="space-y-4 md:justify-self-end">
-            <h3 class="font-mono text-xs uppercase tracking-wider text-neutral-900 font-semibold">
+            <h3 class="font-mono text-xs uppercase tracking-wider text-[#EBE8E3] font-semibold">
               Explore
             </h3>
 
-            <nav class="flex flex-col mt-5 space-y-3.5 font-mono text-xs text-neutral-600">
+            <nav class="flex flex-col mt-5 space-y-3.5 font-mono text-xs text-[#B5AEA6]">
               {footerLinks.map(([label, href]) => (
                 <a
                   href={href}
@@ -224,14 +297,14 @@ const socials = [
 
         <!-- Bottom Badge & Copyright -->
         <div class="pt-8 flex flex-col items-center justify-center gap-3 text-center">
-          <div class="w-6 h-6 rounded-full bg-[#D4A359]/20 flex items-center justify-center p-1">
+          <div class="w-6 h-6 rounded-full bg-[#D4A359]/15 border border-[#D4A359]/30 flex items-center justify-center p-1">
             <img
               src="/favicon.svg"
               alt="Fayjie"
-              class="w-full h-full object-contain opacity-80"
+              class="w-full h-full object-contain opacity-90"
             />
           </div>
-          <p class="font-mono text-xs text-[#8C857D]">
+          <p class="font-mono text-xs text-[#8B837B]">
             © {new Date().getFullYear()} Abdur R. Fayjie. All rights reserved.
           </p>
         </div>
@@ -242,6 +315,71 @@ const socials = [
     </script>
     <script is:inline>
       (function () {
+        // ── Adaptive Theme Toggle (follows OS preference live unless overridden) ──
+        const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        const themeToggle = document.getElementById("theme-toggle");
+
+        function applyTheme(theme, animate = false) {
+          const isDark = theme === "dark";
+          if (animate) {
+            document.documentElement.classList.add("theme-transition");
+            window.setTimeout(
+              () =>
+                document.documentElement.classList.remove("theme-transition"),
+              240,
+            );
+          }
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.dataset.theme = theme;
+          themeToggle?.setAttribute("aria-checked", String(isDark));
+          themeToggle?.setAttribute(
+            "aria-label",
+            isDark ? "Switch to light theme" : "Switch to dark theme",
+          );
+          document
+            .querySelectorAll('meta[name="theme-color"]')
+            .forEach((meta) => {
+              meta.setAttribute("content", isDark ? "#1C1714" : "#F9F8F6");
+            });
+        }
+
+        function getEffectiveTheme() {
+          try {
+            const stored = localStorage.getItem("theme");
+            if (stored === "dark" || stored === "light") return stored;
+          } catch (e) {}
+          return mediaQuery.matches ? "dark" : "light";
+        }
+
+        applyTheme(getEffectiveTheme(), false);
+
+        themeToggle?.addEventListener("click", () => {
+          const current = document.documentElement.classList.contains("dark")
+            ? "dark"
+            : "light";
+          const next = current === "dark" ? "light" : "dark";
+          const osTheme = mediaQuery.matches ? "dark" : "light";
+          try {
+            if (next === osTheme) {
+              localStorage.removeItem("theme");
+            } else {
+              localStorage.setItem("theme", next);
+            }
+          } catch (e) {}
+          applyTheme(next, true);
+        });
+
+        const handleOsThemeChange = (e) => {
+          try {
+            const stored = localStorage.getItem("theme");
+            if (stored === "dark" || stored === "light") return;
+          } catch (err) {}
+          applyTheme(e.matches ? "dark" : "light", true);
+        };
+        if (typeof mediaQuery.addEventListener === "function") {
+          mediaQuery.addEventListener("change", handleOsThemeChange);
+        }
+
         const navState =
           window.__navState ||
           (window.__navState = { mode: "scroll", key: null });

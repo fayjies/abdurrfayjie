@@ -15,6 +15,13 @@ html {
     max-width: 100%;
     overflow-x: hidden;
     overflow-x: clip;
+    color-scheme: light;
+    background-color: #F9F8F6;
+}
+
+html.dark {
+    color-scheme: dark;
+    background-color: #1C1714;
 }
 
 body {
@@ -41,6 +48,295 @@ body {
         background-image: radial-gradient(#D3D0C8 0.65px, transparent 0.65px);
         background-size: 6px 6px;
     }
+
+    html.dark body {
+        color: #EBE8E3;
+        background-color: #1C1714;
+        background-image: radial-gradient(rgba(235, 232, 227, 0.1) 0.65px, transparent 0.65px);
+        background-size: 6px 6px;
+    }
+}
+
+.footer-dot-grid {
+    background-color: #1C1714;
+    background-image: radial-gradient(rgba(235, 232, 227, 0.11) 0.65px, transparent 0.65px);
+    background-size: 6px 6px;
+    background-position: 0 0;
+}
+
+/* Smooth transition only when manually toggling theme */
+html.theme-transition,
+html.theme-transition body,
+html.theme-transition header,
+html.theme-transition footer,
+html.theme-transition aside,
+html.theme-transition section,
+html.theme-transition div,
+html.theme-transition a,
+html.theme-transition button,
+html.theme-transition span,
+html.theme-transition p,
+html.theme-transition h1,
+html.theme-transition h2,
+html.theme-transition h3 {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+/* ── Adaptive Dark Theme ── */
+html.dark ::selection {
+    background-color: rgba(212, 163, 89, 0.35);
+    color: #F9F8F6;
+}
+
+/* Text hierarchy */
+html.dark .text-\[\#2C2825\],
+html.dark .text-neutral-1200,
+html.dark .text-neutral-900,
+html.dark .text-slate-900 {
+    color: #EBE8E3;
+}
+
+html.dark .text-neutral-800 {
+    color: #E0DBD3;
+}
+
+html.dark .text-neutral-700,
+html.dark .text-slate-700 {
+    color: #CFC8BF;
+}
+
+html.dark .text-neutral-600,
+html.dark .text-slate-600 {
+    color: #B5AEA6;
+}
+
+html.dark .text-neutral-500 {
+    color: #9A928A;
+}
+
+html.dark .text-neutral-400,
+html.dark .text-slate-400 {
+    color: #827A72;
+}
+
+/* Accents tuned for warm charcoal contrast */
+html.dark .text-\[\#52796F\] {
+    color: #7EB0A3;
+}
+
+html.dark .text-\[\#d96b4d\] {
+    color: #E88267;
+}
+
+html.dark .hover\:text-\[\#52796F\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#52796F\] {
+    color: #7EB0A3;
+}
+
+html.dark .hover\:text-\[\#d96b4d\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#d96b4d\] {
+    color: #E88267;
+}
+
+html.dark .text-teal-600,
+html.dark .hover\:text-teal-600:hover {
+    color: #5EC2B7;
+}
+
+/* Surfaces & markers */
+html.dark .bg-\[\#F9F8F6\] {
+    background-color: #1C1714;
+}
+
+html.dark .bg-\[\#F9F8F6\]\/50 {
+    background-color: rgba(38, 32, 28, 0.7);
+}
+
+html.dark .bg-\[\#52796F\] {
+    background-color: #7EB0A3;
+}
+
+html.dark .bg-\[\#52796F\]\/10 {
+    background-color: rgba(126, 176, 163, 0.14);
+}
+
+html.dark .group:hover .group-hover\:bg-\[\#52796F\] {
+    background-color: #7EB0A3;
+}
+
+html.dark .group:hover .group-hover\:bg-\[\#d96b4d\] {
+    background-color: #E88267;
+}
+
+html.dark .bg-white {
+    background-color: #26201C;
+}
+
+html.dark .bg-white\/95 {
+    background-color: rgba(38, 32, 28, 0.94);
+}
+
+html.dark .bg-white\/90 {
+    background-color: rgba(32, 27, 24, 0.94);
+}
+
+html.dark .bg-white\/70 {
+    background-color: rgba(38, 32, 28, 0.8);
+}
+
+html.dark .bg-white\/15 {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+html.dark .bg-white\/10 {
+    background-color: rgba(255, 255, 255, 0.025);
+}
+
+html.dark .hover\:bg-slate-100:hover {
+    background-color: #322A25;
+}
+
+/* Active tab buttons (invert cleanly for crisp focus) */
+html.dark .bg-neutral-900 {
+    background-color: #EBE8E3;
+}
+
+html.dark .bg-neutral-900.text-white {
+    color: #1C1714;
+}
+
+/* Borders */
+html.dark .border-neutral-900 {
+    border-color: #EBE8E3;
+}
+
+html.dark .border-neutral-200 {
+    border-color: #302824;
+}
+
+html.dark .border-neutral-200\/80 {
+    border-color: rgba(61, 53, 48, 0.75);
+}
+
+html.dark .border-neutral-300,
+html.dark .border-\[\#D8D3CD\],
+html.dark .border-\[\#E5E2DC\],
+html.dark .border-\[\#E5E2DC\]\/80,
+html.dark .border-slate-200 {
+    border-color: #3D3530;
+}
+
+html.dark .hover\:border-neutral-400:hover {
+    border-color: #6B6159;
+}
+
+html.dark .border-white\/50 {
+    border-color: rgba(235, 232, 227, 0.14);
+}
+
+html.dark .border-white\/40 {
+    border-color: rgba(235, 232, 227, 0.1);
+}
+
+html.dark .border-slate-400\/80 {
+    border-color: rgba(181, 174, 166, 0.3);
+}
+
+html.dark .border-\[\#52796F\] {
+    border-color: #7EB0A3;
+}
+
+html.dark .border-\[\#52796F\]\/60 {
+    border-color: rgba(126, 176, 163, 0.55);
+}
+
+html.dark .border-\[\#d96b4d\] {
+    border-color: #E88267;
+}
+
+/* Preserve readable light backdrop behind transparent scientific figures */
+html.dark figure img.bg-white {
+    background-color: #EDEAE4;
+}
+
+/* Journey glass container shadow & Leaflet dark tiles */
+html.dark #sidebarContainer {
+    box-shadow: inset 0 1px 0 0 rgba(235, 232, 227, 0.08);
+}
+
+html.dark #detailCard {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .leaflet-tile-pane {
+    filter: invert(92%) hue-rotate(180deg) brightness(86%) contrast(90%) saturate(72%);
+}
+
+html.dark .leaflet-container {
+    background-color: #1F1A17;
+}
+
+html.dark .leaflet-control-attribution {
+    background: rgba(28, 23, 20, 0.85) !important;
+    color: #B5AEA6 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+    color: #7EB0A3 !important;
+}
+
+/* Hero & research decorative figures blend softly into dark background */
+html.dark .data-frame__img,
+html.dark .robo-frame__img {
+    filter: contrast(1.06) saturate(0.86) brightness(0.92);
+}
+
+html.dark .data-frame::before {
+    mix-blend-mode: soft-light;
+    opacity: 0.65;
+}
+
+html.dark .robo-frame::before {
+    opacity: 0.42;
+}
+
+html.dark .mobile-hero-frame::after {
+    mix-blend-mode: soft-light;
+    opacity: 0.45;
+}
+
+html.dark img[src="/photo.png"],
+html.dark img[src="/profile_big.png"] {
+    filter: grayscale(100%) contrast(1.04) brightness(0.92);
+}
+
+/* Header theme toggle switch */
+.theme-toggle-thumb {
+    transform: translateX(0);
+}
+
+html.dark .theme-toggle-thumb {
+    transform: translateX(1.25rem);
+}
+
+.theme-icon-sun {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+.theme-icon-moon {
+    opacity: 0;
+    transform: scale(0.5) rotate(-45deg);
+}
+
+html.dark .theme-icon-sun {
+    opacity: 0;
+    transform: scale(0.5) rotate(45deg);
+}
+
+html.dark .theme-icon-moon {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
 }
 
 /* Subtle fade-in animation for cards and sections */
