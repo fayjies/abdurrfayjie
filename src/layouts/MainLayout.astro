@@ -242,8 +242,9 @@ const socials = [
     </script>
     <script is:inline>
       (function () {
-        const navState = { mode: "scroll", key: null };
-        window.__navState = navState;
+        const navState =
+          window.__navState ||
+          (window.__navState = { mode: "scroll", key: null });
 
         function getNavLinks() {
           return Array.from(
@@ -252,17 +253,19 @@ const socials = [
         }
 
         function applyAriaCurrent(key) {
-          const links = getNavLinks();
-          links.forEach((a) => a.removeAttribute("aria-current"));
-          if (!key) return;
-
-          const matched = links.filter((a) => {
-            if (key === "publications") {
-              return a.dataset.journeyTab === "publications";
+          getNavLinks().forEach((a) => {
+            const match =
+              key === "publications"
+                ? a.dataset.journeyTab === "publications"
+                : Boolean(key) && a.getAttribute("href") === key;
+            if (match) {
+              if (a.getAttribute("aria-current") !== "page") {
+                a.setAttribute("aria-current", "page");
+              }
+            } else if (a.hasAttribute("aria-current")) {
+              a.removeAttribute("aria-current");
             }
-            return a.getAttribute("href") === key;
           });
-          matched.forEach((a) => a.setAttribute("aria-current", "page"));
         }
 
         function pinNav(key) {
@@ -273,18 +276,8 @@ const socials = [
 
         function releasePinToScroll() {
           if (navState.mode !== "pinned") return;
-          const wasPublications = navState.key === "publications";
           navState.mode = "scroll";
           navState.key = null;
-
-          if (wasPublications) {
-            window.dispatchEvent(
-              new CustomEvent("journey:set-tab", {
-                detail: { tab: "career", scroll: false },
-              }),
-            );
-          }
-
           window.dispatchEvent(new Event("scroll"));
         }
 
@@ -316,57 +309,18 @@ const socials = [
           return null;
         }
 
-        // Release pin only on actual user scrolling (not programmatic scrollIntoView)
+        // Release pin on actual user scrolling so scroll.ts tracks section normally.
+        // Do NOT reset the Journey tab on scroll — Publications stays selected
+        // and scroll.ts handles Research ↔ Publications ↔ Bio automatically.
         window.addEventListener("wheel", releasePinToScroll, { passive: true });
         window.addEventListener("touchstart", releasePinToScroll, {
           passive: true,
         });
 
-        // Keep aria-current aligned with navState if scroll.ts mutates it while pinned
-        const headerEl = document.querySelector("header");
-        if (headerEl) {
-          new MutationObserver(() => {
-            if (navState.mode !== "pinned" || !navState.key) return;
-            const expected = getNavLinks().find((a) =>
-              navState.key === "publications"
-                ? a.dataset.journeyTab === "publications"
-                : a.getAttribute("href") === navState.key,
-            );
-            if (expected && expected.getAttribute("aria-current") !== "page") {
-              applyAriaCurrent(navState.key);
-            }
-          }).observe(headerEl, {
-            subtree: true,
-            attributes: true,
-            attributeFilter: ["aria-current"],
-          });
-        }
-
         document.addEventListener("DOMContentLoaded", () => {
           if (getInitialTab() === "publications") {
+            window.__activeJourneyTab = "publications";
             pinNav("publications");
-          }
-        });
-
-        // Synced from Journey.astro when user clicks a tab inside #filterContainer
-        window.addEventListener("journey:tab-changed", (e) => {
-          const tab = e.detail?.tab?.toLowerCase();
-          if (!tab) return;
-
-          if (tab === "publications") {
-            pinNav("publications");
-          } else {
-            pinNav("/#journey");
-          }
-        });
-
-        // Synced from external callers setting a tab
-        window.addEventListener("journey:set-tab", (e) => {
-          const tab = e.detail?.tab?.toLowerCase();
-          if (tab === "publications") {
-            pinNav("publications");
-          } else if (tab === "career" || tab === "education") {
-            pinNav("/#journey");
           }
         });
 
@@ -387,6 +341,7 @@ const socials = [
             e.stopImmediatePropagation();
             closeMobileDrawer();
 
+            window.__activeJourneyTab = "publications";
             window.history.replaceState(
               {},
               "",
@@ -410,6 +365,7 @@ const socials = [
               e.stopImmediatePropagation();
               closeMobileDrawer();
 
+              window.__activeJourneyTab = null;
               window.history.replaceState(
                 {},
                 "",
@@ -426,7 +382,7 @@ const socials = [
             }
           }
 
-          // 3. Other same-page hash links -> reset Journey to Career silently & scroll
+          // 3. Other same-page hash links -> keep current Journey tab & scroll
           if (href.startsWith("/#") && window.location.pathname === "/") {
             const targetId = href.slice(2);
             const targetEl = document.getElementById(targetId);
@@ -434,14 +390,6 @@ const socials = [
               e.preventDefault();
               e.stopImmediatePropagation();
               closeMobileDrawer();
-
-              if (navState.key === "publications") {
-                window.dispatchEvent(
-                  new CustomEvent("journey:set-tab", {
-                    detail: { tab: "career", scroll: false },
-                  }),
-                );
-              }
 
               window.history.replaceState(
                 {},
@@ -460,21 +408,13 @@ const socials = [
             e.stopImmediatePropagation();
             closeMobileDrawer();
 
-            if (navState.key === "publications") {
-              window.dispatchEvent(
-                new CustomEvent("journey:set-tab", {
-                  detail: { tab: "career", scroll: false },
-                }),
-              );
-            }
-
             window.history.replaceState({}, "", "/");
             pinNav("/");
             window.scrollTo({ top: 0, behavior: "smooth" });
             return;
           }
 
-          // 5. Cross-page links (e.g. /blog)
+          // 5. Cross-page links
           closeMobileDrawer();
           releasePinToScroll();
         });

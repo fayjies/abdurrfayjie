@@ -323,40 +323,15 @@ const serializedPublicationsData = JSON.stringify(
                 .forEach((a) => a.setAttribute("aria-current", "page"));
         }
 
-        function releaseJourneyNavPin() {
-            window.__activeJourneyTab = null;
-            window.__navState = {
-                ...(window.__navState || {}),
-                mode: "auto",
-                source: null,
-            };
-            window.dispatchEvent(new CustomEvent("journey:nav-release"));
-        }
-
         function syncNavForJourneyCategory(categoryKey) {
-            if (categoryKey === "Publications") {
-                window.__activeJourneyTab = "publications";
-                window.__activeNavHref = null;
-                window.__navState = {
-                    ...(window.__navState || {}),
-                    mode: "pinned",
-                    source: "journey-tab",
-                };
-                setHeaderCurrent(
-                    '#header-nav a[data-journey-tab="publications"], #mobile-nav a[data-journey-tab="publications"]',
-                );
-            } else {
-                window.__activeJourneyTab = null;
-                window.__activeNavHref = "/#journey";
-                window.__navState = {
-                    ...(window.__navState || {}),
-                    mode: "auto",
-                    source: null,
-                };
-                setHeaderCurrent(
-                    '#header-nav a[href="/#journey"], #mobile-nav a[href="/#journey"]',
-                );
-            }
+            window.__activeJourneyTab =
+                categoryKey === "Publications" ? "publications" : null;
+
+            const selector =
+                categoryKey === "Publications"
+                    ? '#header-nav a[data-journey-tab="publications"], #mobile-nav a[data-journey-tab="publications"]'
+                    : '#header-nav a[href="/#journey"], #mobile-nav a[href="/#journey"]';
+            setHeaderCurrent(selector);
         }
 
         function setActiveTab(tabKey, { scroll = false } = {}) {
@@ -364,6 +339,8 @@ const serializedPublicationsData = JSON.stringify(
             if (!category) return;
 
             activeFilter = category;
+            window.__activeJourneyTab =
+                category === "Publications" ? "publications" : null;
             selectedId = null;
             selectedPubId =
                 category === "Publications"
@@ -371,7 +348,6 @@ const serializedPublicationsData = JSON.stringify(
                     : null;
             document.getElementById("detailCard")?.classList.add("hidden");
 
-            syncNavForJourneyCategory(category);
             renderFilters();
             renderAll();
 
@@ -431,47 +407,9 @@ const serializedPublicationsData = JSON.stringify(
             lucide.createIcons();
         }
 
-        const journeySection = document.getElementById("journey");
-        if (journeySection && "IntersectionObserver" in window) {
-            new IntersectionObserver(
-                (entries) => {
-                    const entry = entries[0];
-                    if (!entry.isIntersecting) {
-                        if (window.__navState?.source === "journey-tab") {
-                            releaseJourneyNavPin();
-                        }
-                        if (
-                            activeFilter === "Publications" &&
-                            window.__navState?.mode !== "pinned"
-                        ) {
-                            activeFilter = "Research & Career";
-                            selectedPubId = null;
-                            renderFilters();
-                            renderAll();
-                        }
-                    }
-                },
-                { threshold: 0.05 },
-            ).observe(journeySection);
-        }
-
-        // Release the Publications nav pin as soon as the user scrolls past #journey
-        window.addEventListener(
-            "scroll",
-            () => {
-                if (
-                    !journeySection ||
-                    window.__navState?.source !== "journey-tab"
-                ) {
-                    return;
-                }
-                const rect = journeySection.getBoundingClientRect();
-                if (rect.bottom < 120 || rect.top > window.innerHeight * 0.65) {
-                    releaseJourneyNavPin();
-                }
-            },
-            { passive: true },
-        );
+        // Keep shared tab state in sync on initial load (no auto-reset on scroll)
+        window.__activeJourneyTab =
+            activeFilter === "Publications" ? "publications" : null;
 
         // ---- Format date ---
         function formatTimelineDate(item) {

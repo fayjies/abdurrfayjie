@@ -4,6 +4,7 @@
 declare global {
     interface Window {
         __navState?: { mode: "scroll" | "pinned"; key: string | null };
+        __activeJourneyTab?: string | null;
     }
 }
 
@@ -46,21 +47,31 @@ function updateNav() {
 
     const path = location.pathname.replace(/(.)\/$/, "$1");
     const section = path === "/" ? currentSection() : "";
+    const journeyShowsPublications =
+        section === "#journey" && window.__activeJourneyTab === "publications";
 
     navLinks.forEach((link) => {
         const active =
             path === "/"
-                ? !link.dataset.journeyTab &&
-                  link.pathname === "/" &&
-                  link.hash === section
+                ? journeyShowsPublications
+                    ? link.dataset.journeyTab === "publications"
+                    : !link.dataset.journeyTab &&
+                      link.pathname === "/" &&
+                      link.hash === section
                 : path === "/research" || path.startsWith("/research/")
                   ? link.pathname === "/" && link.hash === "#research"
-                  : path === "/publications" || path.startsWith("/publications/")
+                  : path === "/publications" ||
+                      path.startsWith("/publications/")
                     ? link.dataset.journeyTab === "publications"
                     : link.pathname !== "/" && path.startsWith(link.pathname);
 
-        if (active) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
+        if (active) {
+            if (link.getAttribute("aria-current") !== "page") {
+                link.setAttribute("aria-current", "page");
+            }
+        } else if (link.hasAttribute("aria-current")) {
+            link.removeAttribute("aria-current");
+        }
     });
 }
 
