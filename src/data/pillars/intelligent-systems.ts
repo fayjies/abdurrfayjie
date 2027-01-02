@@ -10,8 +10,8 @@ export const INTELLIGENT_SYSTEMS_ENTRIES: PillarEntry[] = [
         hash: ["CNN", "embedded", "sensor-fusion", "SLAM", "sim2real", "master_thesis"],
         types: ["Intelligent systems", "Learning"],
         read_label: "Read thesis",
-        note: "Cite as: Fayjie, A.R., (2018). Master’s Thesis, KSNU, South Korea."
-
+        note: "Cite as: Fayjie, A.R., (2018). Master’s Thesis, KSNU, South Korea.",
+        year: 2079
     },
     {
         bibKey: "FayjieDriverlessCar",

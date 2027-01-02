@@ -8,11 +8,12 @@ const bibById = getBibById();
 
 // Tab Metadata
 const categories = [
-    { id: "all", label: "All" },
     { id: "vision", label: "2D/3D vision" },
     { id: "robotics-control", label: "Autonomous & Agentic Systems" },
     { id: "medical-ai", label: "Medical Imaging" },
     { id: "reliability", label: "Reliability" },
+    { id: "data", label: "Data" },
+    { id: "all", label: "All" },
     //{ id: "collectionless-ai", label: "Collectionless AI" },
 ];
 
@@ -22,6 +23,7 @@ const rawProjects: Record<string, PillarEntry[]> = {
     "medical-ai": [],
     "robotics-control": INTELLIGENT_SYSTEMS_ENTRIES,
     reliability: [],
+    data: [],
     "collectionless-ai": [],
 };
 
@@ -169,11 +171,83 @@ const allUniqueEntries = dedupeEntries([
     ...Object.values(PILLAR_META).flatMap((pillar) => pillar.entries),
 ]);
 
+const MONTH_MAP: Record<string, number> = {
+    jan: 1,
+    january: 1,
+    feb: 2,
+    february: 2,
+    mar: 3,
+    march: 3,
+    apr: 4,
+    april: 4,
+    may: 5,
+    jun: 6,
+    june: 6,
+    jul: 7,
+    july: 7,
+    aug: 8,
+    august: 8,
+    sep: 9,
+    sept: 9,
+    september: 9,
+    oct: 10,
+    october: 10,
+    nov: 11,
+    november: 11,
+    dec: 12,
+    december: 12,
+};
+
+const parseMonth = (raw?: string | number): number => {
+    if (raw === undefined || raw === null || raw === "") return 0;
+    const text = String(raw).trim().toLowerCase();
+    const num = parseInt(text, 10);
+    if (!Number.isNaN(num) && num >= 1 && num <= 12) return num;
+    return MONTH_MAP[text] ?? MONTH_MAP[text.slice(0, 3)] ?? 0;
+};
+
+const getSortScore = (entry: PillarEntry): number | null => {
+    const keys = getEntryKeys(entry);
+    let bestScore: number | null = null;
+
+    for (const key of keys) {
+        const bib = bibById[key];
+        const y = parseInt(bib?.year || "", 10);
+        if (!Number.isNaN(y) && y > 0) {
+            const score = y * 100 + parseMonth(bib?.month);
+            if (bestScore === null || score > bestScore) {
+                bestScore = score;
+            }
+        }
+    }
+
+    if (bestScore !== null) return bestScore;
+
+    const fallbackYear = parseInt(String(entry.year ?? ""), 10);
+    if (!Number.isNaN(fallbackYear) && fallbackYear > 0) {
+        return fallbackYear * 100 + parseMonth(entry.month);
+    }
+
+    return null;
+};
+
+const sortAllByTimeline = (entries: PillarEntry[]) =>
+    entries
+        .map((entry, idx) => ({ entry, idx, score: getSortScore(entry) }))
+        .sort((a, b) => {
+            if (a.score === null && b.score === null) return a.idx - b.idx;
+            if (a.score === null) return 1;
+            if (b.score === null) return -1;
+            if (b.score !== a.score) return b.score - a.score;
+            return a.idx - b.idx;
+        })
+        .map(({ entry }) => entry);
+
 const projects = Object.fromEntries(
     categories.map(({ id }) => {
         const list =
             id === "all"
-                ? allUniqueEntries
+                ? sortAllByTimeline(allUniqueEntries)
                 : dedupeEntries([
                       ...(rawProjects[id] || []),
                       ...allUniqueEntries.filter((entry) =>

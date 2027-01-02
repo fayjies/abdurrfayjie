@@ -2,6 +2,21 @@ import type { PillarEntry } from "./types";
 
 export const PERCEPTION_VISION_ENTRIES: PillarEntry[] = [
     {
+        title: "Few-Shot Learning under Distributional Shifts: From Static Benchmarks to Real-World Applications",
+        question:
+            "",
+        abstract:
+            "This dissertation investigates the potential of few-shot learning (FSL) to enable reliable AI generalization and rapid adaptation to novel tasks under distributional shifts, particularly in data-scarce, real-world applications. Despite advances in deep learning, existing models often struggle with unfamiliar conditions and require large annotated datasets for adaptation. By exploring FSL’s capabilities and limitations in cross-domain generalization, benchmark reliability, and predictive uncertainty, this research aims to bridge the gap between FSL’s theoretical promise and its practical deployment, reducing data and computational requirements while improving the robustness and accessibility of AI systems.",
+        figure: "files/phd_dissertation.png",
+        hash: ["phd_dissertation", "classification", "semantic_segmentation", "point_cloud", "CT", "MRI", "histopathology", "few_shot_learning", "valorization", "smaller_models"],
+        read_label: "Read dissertation",
+        url: "files/PhD_thesis_AbdurRFayjie.pdf",
+        tabs: ["vision", "medical-ai"],
+        types: ["Perception", "Learning", "Precision"],
+        year: 2080,
+        month: "April",
+    },
+    {
         bibKey: "Borah2026",
         question:
             "Can diffusion models improve uncertainty estimation and reliability in medical image classification?",
@@ -38,6 +53,35 @@ export const PERCEPTION_VISION_ENTRIES: PillarEntry[] = [
         types: ["Perception", "Learning"]
     },
     {
+        bibKey: "FocDepthFormer",
+        question: "",
+        abstract: "Developed FocDepthFormer, a Transformer-based network for depth estimation from variable-length focal image stacks, combining self-attention, LSTM-based feature aggregation, and a multi-scale CNN encoder. On the DDFF 12-Scene benchmark, it achieves RMSE of 0.0196, Log RMSE of 0.197, AbsRel of 0.161, and 79.06% threshold accuracy (δ < 1.25). On the unseen LightField4D dataset, it achieves 58.90% threshold accuracy and the lowest bumpiness score (1.54) among compared methods, demonstrating promising cross-dataset generalization. It processes a 10-image focal stack in approximately 15 ms.",
+        figure: "https://media.springernature.com/full/springer-static/image/art%3A10.1186%2Fs13104-026-07858-8/MediaObjects/13104_2026_7858_Fig1_HTML.png",
+        hash: ["transformer", "lstm", "multi_scale", "depth_estimation"],
+        read_label: ["Read paper"],
+        tabs: ["vision"],
+        types: ["Perception", "Learning"],
+        url: "https://arxiv.org/pdf/2310.11178",
+        code_url: "https://github.com/fayjies/AttentionFocalStack"
+    },
+    {
+        bibKey: "BelHouse3D",
+        question: "",
+        abstract: "Introduced BelHouse3D, a synthetic 3D point cloud dataset for indoor scene semantic segmentation, designed to address the scarcity of realistic 3D benchmarking datasets. Constructed using real-world references from 32 houses in Belgium, the dataset captures realistic indoor environments while incorporating occlusion-based test scenarios to evaluate model robustness under out-of-distribution (OOD) conditions. The study benchmarks popular point-based semantic segmentation methods under these challenging settings, providing insights into their generalization capabilities beyond the conventional IID assumption and supporting the development of more robust and generalizable 3D vision models.",
+        figure: "https://github.com/fayjies/BelHouse3D/raw/main/docs/figs/teaser.png",
+        hash: ["dataset", "indoor", "3d", "point_cloud", "semantic_segmentation", "out_of_distribution", "generalization", "data_generation"],
+        read_label: ["Read paper"],
+        tabs: ["vision"],
+        code_url: "https://github.com/fayjies/BelHouse3D",
+        types: ["Perception", "Learning"],
+        url: "https://arxiv.org/pdf/2411.13251",
+        tabs: "data",
+
+        datasets: [
+            { label: "Data", url: "https://iiw.kuleuven.be/onderzoek/eavise/datasets" },
+        ],
+    },
+    {
         bibKey: "Sabir2018Multi",
         question:
             "",
@@ -64,32 +108,6 @@ export const PERCEPTION_VISION_ENTRIES: PillarEntry[] = [
         code_url: "https://github.com/fayjies/FSMS-Surrogate"
     },
     {
-        bibKey: "BelHouse3D",
-        question: "",
-        abstract: "Introduced BelHouse3D, a synthetic 3D point cloud dataset for indoor scene semantic segmentation, designed to address the scarcity of realistic 3D benchmarking datasets. Constructed using real-world references from 32 houses in Belgium, the dataset captures realistic indoor environments while incorporating occlusion-based test scenarios to evaluate model robustness under out-of-distribution (OOD) conditions. The study benchmarks popular point-based semantic segmentation methods under these challenging settings, providing insights into their generalization capabilities beyond the conventional IID assumption and supporting the development of more robust and generalizable 3D vision models.",
-        figure: "https://github.com/fayjies/BelHouse3D/raw/main/docs/figs/teaser.png",
-        hash: ["dataset", "indoor", "3d", "point_cloud", "semantic_segmentation", "out_of_distribution", "generalization", "data_generation"],
-        read_label: ["Read paper"],
-        tabs: ["vision"],
-        code_url: "https://github.com/fayjies/BelHouse3D",
-        types: ["Perception", "Learning"],
-        url: "https://arxiv.org/pdf/2411.13251"
-    },
-
-    {
-        bibKey: "FocDepthFormer",
-        question: "",
-        abstract: "Developed FocDepthFormer, a Transformer-based network for depth estimation from variable-length focal image stacks, combining self-attention, LSTM-based feature aggregation, and a multi-scale CNN encoder. On the DDFF 12-Scene benchmark, it achieves RMSE of 0.0196, Log RMSE of 0.197, AbsRel of 0.161, and 79.06% threshold accuracy (δ < 1.25). On the unseen LightField4D dataset, it achieves 58.90% threshold accuracy and the lowest bumpiness score (1.54) among compared methods, demonstrating promising cross-dataset generalization. It processes a 10-image focal stack in approximately 15 ms.",
-        figure: "https://media.springernature.com/full/springer-static/image/art%3A10.1186%2Fs13104-026-07858-8/MediaObjects/13104_2026_7858_Fig1_HTML.png",
-        hash: ["transformer", "lstm", "multi_scale", "depth_estimation"],
-        read_label: ["Read paper"],
-        tabs: ["vision"],
-        types: ["Perception", "Learning"],
-        url: "https://arxiv.org/pdf/2310.11178",
-        code_url: "https://github.com/fayjies/AttentionFocalStack"
-    },
-
-    {
         bibKey: "RezaTextureBias",
         question: "Can reducing texture bias help CNNs generalize better in few - shot semantic segmentation?",
         abstract: "Introduced DoG-LSTM, a few-shot semantic segmentation framework that promotes shape-aware representations using multi-scale Difference of Gaussians(DoG) and bidirectional convolutional LSTM feature fusion.Evaluated using mean Intersection over Union (mIoU), it achieves 80.8 % (1-shot) and 83.4 % (5-shot) on FSS-1000, and 58.0 % (1-shot) and 60.6 % (5-shot) on PASCAL-5i, demonstrating effective segmentation of unseen classes with limited annotations.",
@@ -100,6 +118,18 @@ export const PERCEPTION_VISION_ENTRIES: PillarEntry[] = [
         types: ["Perception", "Learning"],
         url: "https://arxiv.org/pdf/2003.04052",
         code_url: "https://github.com/fayjies/fewshot-segmentation"
+    },
+    {
+        title: "Infrabel-5 Railroad Segmentation Dataset",
+        question: "",
+        abstract: "Introduced Infrabel-5 RS Datasetnfrabel-5 Railroad Segmentation Dataset: The Infrabel-5 dataset comprises 3D LiDAR point clouds collected across eight railway tracks in different cities in Belgium, with approximately 8 million raw points per track. The data were captured using a Z+F 9012 Mobile Mapping System (MMS) and represent each point through its spatial coordinates (\(x,y,z\)). Following statistical outlier removal and manual annotation, the dataset contains approximately 4 million points per track, labelled into five infrastructure and environmental classes: cables, support devices (cable holders), poles, vegetation, and ground, while remaining points are categorized as clutter. The dataset reflects the class imbalance and geometric complexity of real-world railway environments. Notably, it contains no RGB information, making it a LiDAR-only benchmark for 3D semantic segmentation.",
+        figure: "/publication_figs/infrabel_5_dataset.png",
+        hash: ["dataset", "3D", "railway", "point_cloud", "semantic_segmentation"],
+        tabs: ["vision", "data"],
+        types: ["Perception"],
+        datasets: [
+            { label: "Data", url: "files/infrabel_5.txt" },
+        ],
     },
 
 ];

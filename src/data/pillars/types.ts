@@ -9,6 +9,8 @@ export interface PillarEntry {
     bibKeys?: string[];
     title?: string;
     question: string;
+    year?: string | number;
+    month?: string | number;
     types?: string[];
     tabs?: string[];
     abstract?: string;

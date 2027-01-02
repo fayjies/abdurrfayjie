@@ -7,6 +7,7 @@ export interface BibRecord {
     title: string;
     authorsText: string;
     year: string;
+    month: string;
     venue: string;
     issue: string;
     targetLink: string;
@@ -61,6 +62,7 @@ export function getBibById(): Record<string, BibRecord> {
             "; ",
         );
         const year = cleanBibText(getField(tags, "year"));
+        const month = cleanBibText(getField(tags, "month"));
         const venue = cleanBibText(
             getField(tags, "journal") ||
             getField(tags, "booktitle") ||
@@ -88,6 +90,7 @@ export function getBibById(): Record<string, BibRecord> {
             title,
             authorsText: formatAuthors(rawAuthors),
             year,
+            month,
             venue,
             issue,
             targetLink,
