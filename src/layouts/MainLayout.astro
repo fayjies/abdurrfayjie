@@ -11,7 +11,7 @@ const links = [
   ["Home", "/"],
   ["Research", "/#research"],
   ["Journey", "/#journey"],
-  ["Publications", "/#journey?tab=publications"],
+  ["Publications", "/?tab=publications#journey"],
   //["Blog", "/blog"],
   ["Bio", "/#biography"],
   ["Contact", "/#contact"],
@@ -58,8 +58,8 @@ const socials = [
   </head>
 
   <body class="text-[#2C2825] antialiased font-sans font-normal selection:bg-[#D4A359]/30 selection:text-[#1F1A17]">
-    <!-- Dark Header Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-50 isolate transform-gpu [backface-visibility:hidden] bg-[#201B18] text-[#EBE8E3] border-b border-[#2D2622]">
+    <!-- Dark Header Navigation -->backface-hidden
+    <header class="fixed top-0 left-0 right-0 z-50 isolate transform-gpu bg-[#201B18] text-[#EBE8E3] border-b border-[#2D2622]">
       <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
         <!-- Logo with Coral Dot Accent -->
         <a
@@ -105,7 +105,6 @@ const socials = [
         </button>
       </div>
     </header>
-
     <!-- Mobile Menu (drops down below the sticky header) -->
     <div
       id="mobile-menu-drawer"
@@ -129,12 +128,10 @@ const socials = [
         ))}
       </nav>
     </div>
-
     <!-- Main Content -->
     <main class="relative z-0 isolate overflow-x-clip pt-14">
       <slot />
     </main>
-
     <!-- 3-Column Footer -->
     <footer
       id="contact"
@@ -240,11 +237,9 @@ const socials = [
         </div>
       </div>
     </footer>
-
     <script>
       import "../scripts/scroll";
     </script>
-
     <script is:inline>
       (function () {
         const navState = { mode: "scroll", key: null };
@@ -485,7 +480,6 @@ const socials = [
         });
       })();
     </script>
-
     <style is:global>
       @media (prefers-reduced-motion: no-preference) {
         html {

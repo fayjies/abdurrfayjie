@@ -50,8 +50,14 @@ function updateNav() {
     navLinks.forEach((link) => {
         const active =
             path === "/"
-                ? link.pathname === "/" && link.hash === section
-                : link.pathname !== "/" && path.startsWith(link.pathname);
+                ? !link.dataset.journeyTab &&
+                  link.pathname === "/" &&
+                  link.hash === section
+                : path === "/research" || path.startsWith("/research/")
+                  ? link.pathname === "/" && link.hash === "#research"
+                  : path === "/publications" || path.startsWith("/publications/")
+                    ? link.dataset.journeyTab === "publications"
+                    : link.pathname !== "/" && path.startsWith(link.pathname);
 
         if (active) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
