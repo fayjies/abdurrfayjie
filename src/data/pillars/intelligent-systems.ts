@@ -6,7 +6,7 @@ export const INTELLIGENT_SYSTEMS_ENTRIES: PillarEntry[] = [
         question: "",
         abstract: "My master's thesis proposes a hybrid autonomous driving and Advanced Driver Assistance System (ADAS) that employs an end-to-end Convolutional Neural Network (CNN) for lane keeping and obstacle avoidance while retaining the capability for human intervention. The system integrates CNN-based perception with SLAM, utilizing RGB cameras, LiDAR, and IMU sensors for real-time object detection, vehicle localization, and environmental mapping, particularly in GPS-denied environments. Furthermore, it introduces a Virtual-to-Real-World Driving framework that leverages Unity ML-Agents simulation data and image augmentation techniques to mitigate the simulation-to-real-world domain gap. The overall approach emphasizes safe autonomous navigation, driver assistance, human-in-the-loop control, real-time environmental perception, and simulation-based model training.",
         url: "/files/master_thesis_abdurrfayjie.pdf",
-        figure: "/video/car-with-obstacle.mp4",
+        video: ["/video/car-with-obstacle.mp4"],
         hash: ["CNN", "embedded", "sensor-fusion", "SLAM", "sim2real", "master_thesis"],
         types: ["Intelligent systems", "Learning"],
         read_label: "Read thesis",

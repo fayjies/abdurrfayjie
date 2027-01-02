@@ -54,6 +54,42 @@ const getDocUrl = (
     return idx === 0 ? docUrl || "" : "";
 };
 
+interface ParsedVideo {
+    kind: "file" | "iframe";
+    src: string;
+    raw: string;
+}
+
+const parseVideo = (raw: string): ParsedVideo => {
+    const trimmed = raw.trim();
+
+    // YouTube (watch?v=, youtu.be/, embed/, shorts/)
+    const ytMatch = trimmed.match(
+        /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    );
+    if (ytMatch) {
+        return {
+            kind: "iframe",
+            src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0`,
+            raw: trimmed,
+        };
+    }
+
+    // Vimeo
+    const vimeoMatch = trimmed.match(
+        /(?:player\.)?vimeo\.com\/(?:video\/)?(\d+)/,
+    );
+    if (vimeoMatch) {
+        return {
+            kind: "iframe",
+            src: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+            raw: trimmed,
+        };
+    }
+
+    return { kind: "file", src: trimmed, raw: trimmed };
+};
+
 const hydrateEntry = (entry: PillarEntry) => {
     const keys = getEntryKeys(entry);
     const resolvedBibs = keys.map((key) => ({ key, bib: bibById[key] }));
@@ -66,6 +102,16 @@ const hydrateEntry = (entry: PillarEntry) => {
     const title = isMulti
         ? (entry.title ?? firstBib?.title ?? keys[0] ?? "")
         : (firstBib?.title ?? entry.title ?? keys[0] ?? "");
+
+    const videos = (
+        Array.isArray(entry.video)
+            ? entry.video
+            : entry.video
+              ? [entry.video]
+              : []
+    )
+        .filter(Boolean)
+        .map(parseVideo);
 
     const readLinks =
         entry.url && !hasDocUrl
@@ -93,6 +139,7 @@ const hydrateEntry = (entry: PillarEntry) => {
     return {
         ...entry,
         title,
+        videos,
         authorsText: firstBib?.authorsText ?? "",
         venue: firstBib?.venue ?? "",
         year: firstBib?.year ?? "",
@@ -179,7 +226,8 @@ const projects = Object.fromEntries(
 
                                 <div
                                     class={
-                                        project.figure
+                                        project.figure ||
+                                        project.videos.length > 0
                                             ? "md:col-span-8"
                                             : "md:col-span-12"
                                     }
@@ -206,15 +254,72 @@ const projects = Object.fromEntries(
                                         )}
                                     </h3>
 
-                                    {project.figure && (
-                                        <figure class="md:hidden mt-3">
-                                            <img
-                                                src={project.figure}
-                                                alt={project.title}
-                                                referrerpolicy="no-referrer"
-                                                class="w-full h-auto rounded border border-neutral-200 object-cover bg-white"
-                                            />
-                                        </figure>
+                                    {(project.figure ||
+                                        project.videos.length > 0) && (
+                                        <div class="md:hidden mt-3 space-y-3">
+                                            {project.figure && (
+                                                <figure>
+                                                    <img
+                                                        src={project.figure}
+                                                        alt={project.title}
+                                                        referrerpolicy="no-referrer"
+                                                        class="w-full h-auto rounded border border-neutral-200 object-cover bg-white"
+                                                    />
+                                                </figure>
+                                            )}
+                                            {project.videos.map((vid) => (
+                                                <div class="video-card relative aspect-video w-full overflow-hidden rounded border border-neutral-200 bg-black">
+                                                    {vid.kind === "iframe" ? (
+                                                        <iframe
+                                                            src={vid.src}
+                                                            title={
+                                                                project.title
+                                                            }
+                                                            class="h-full w-full"
+                                                            loading="lazy"
+                                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                                            allowfullscreen
+                                                        />
+                                                    ) : (
+                                                        <video
+                                                            src={vid.src}
+                                                            controls
+                                                            playsinline
+                                                            preload="metadata"
+                                                            class="h-full w-full object-contain"
+                                                        />
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        data-video-expand
+                                                        data-video-kind={
+                                                            vid.kind
+                                                        }
+                                                        data-video-src={vid.src}
+                                                        data-video-title={
+                                                            project.title
+                                                        }
+                                                        aria-label="Expand video"
+                                                        title="Expand video"
+                                                        class="absolute top-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md bg-black/65 text-white backdrop-blur-xs transition hover:bg-black/85 cursor-pointer"
+                                                    >
+                                                        <svg
+                                                            class="h-4 w-4"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            viewBox="0 0 24 24"
+                                                        >
+                                                            <path
+                                                                stroke-linecap="round"
+                                                                stroke-linejoin="round"
+                                                                stroke-width="1.8"
+                                                                d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                                                            />
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
                                     )}
 
                                     {project.hash &&
@@ -341,15 +446,68 @@ const projects = Object.fromEntries(
                                     )}
                                 </div>
 
-                                {project.figure && (
-                                    <figure class="hidden md:block md:col-span-4">
-                                        <img
-                                            src={project.figure}
-                                            alt={project.title}
-                                            referrerpolicy="no-referrer"
-                                            class="w-full h-auto rounded border border-neutral-200 object-cover bg-white"
-                                        />
-                                    </figure>
+                                {(project.figure ||
+                                    project.videos.length > 0) && (
+                                    <div class="hidden md:block md:col-span-4 space-y-3">
+                                        {project.figure && (
+                                            <figure>
+                                                <img
+                                                    src={project.figure}
+                                                    alt={project.title}
+                                                    referrerpolicy="no-referrer"
+                                                    class="w-full h-auto rounded border border-neutral-200 object-cover bg-white"
+                                                />
+                                            </figure>
+                                        )}
+                                        {project.videos.map((vid) => (
+                                            <div class="video-card relative aspect-video w-full overflow-hidden rounded border border-neutral-200 bg-black">
+                                                {vid.kind === "iframe" ? (
+                                                    <iframe
+                                                        src={vid.src}
+                                                        title={project.title}
+                                                        class="h-full w-full"
+                                                        loading="lazy"
+                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                                        allowfullscreen
+                                                    />
+                                                ) : (
+                                                    <video
+                                                        src={vid.src}
+                                                        controls
+                                                        playsinline
+                                                        preload="metadata"
+                                                        class="h-full w-full object-contain"
+                                                    />
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    data-video-expand
+                                                    data-video-kind={vid.kind}
+                                                    data-video-src={vid.src}
+                                                    data-video-title={
+                                                        project.title
+                                                    }
+                                                    aria-label="Enlarge video"
+                                                    title="Enlarge video"
+                                                    class="absolute top-2 right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md bg-black/65 text-white backdrop-blur-xs transition hover:bg-black/85 cursor-pointer"
+                                                >
+                                                    <svg
+                                                        class="h-4 w-4"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            stroke-width="1.8"
+                                                            d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
                                 )}
                             </li>
                         ))}
@@ -358,6 +516,42 @@ const projects = Object.fromEntries(
             </div>
         ))}
     </main>
+
+    <!-- Video Lightbox Modal (desktop popup / mobile fullscreen fallback) -->
+    <div
+        id="video-modal"
+        class="fixed inset-0 z-100 hidden items-center justify-center bg-black/90 p-2 sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Video player"
+    >
+        <button
+            id="video-modal-close"
+            type="button"
+            aria-label="Close video"
+            title="Close"
+            class="absolute top-3 right-3 sm:top-5 sm:right-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 cursor-pointer"
+        >
+            <svg
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                />
+            </svg>
+        </button>
+
+        <div
+            id="video-modal-stage"
+            class="flex w-full max-w-5xl max-h-[90dvh] items-center justify-center"
+        ></div>
+    </div>
 </MainLayout>
 
 <script>
@@ -398,16 +592,135 @@ const projects = Object.fromEntries(
                     "text-neutral-700",
                 );
 
+                // Pause any playing inline videos when switching tabs
                 panels.forEach((panel) => {
-                    panel.classList.toggle(
-                        "hidden",
-                        panel.id !== `panel-${target}`,
-                    );
+                    const isHidden = panel.id !== `panel-${target}`;
+                    if (isHidden) {
+                        panel.querySelectorAll("video").forEach((v) => v.pause());
+                    }
+                    panel.classList.toggle("hidden", isHidden);
                 });
             };
         });
     }
 
+    function setupVideoModal() {
+        const modal = document.getElementById("video-modal");
+        const stage = document.getElementById("video-modal-stage");
+        const closeBtn = document.getElementById("video-modal-close");
+        if (!modal || !stage || !closeBtn) return;
+
+        function unlockOrientation() {
+            try {
+                const orientation = screen.orientation as ScreenOrientation & {
+                    unlock?: () => void;
+                };
+                orientation?.unlock?.();
+            } catch {}
+        }
+
+        function closeModal() {
+            stage!.querySelectorAll("video").forEach((v) => v.pause());
+            stage!.innerHTML = "";
+            modal!.classList.add("hidden");
+            modal!.classList.remove("flex");
+            document.body.style.overflow = "";
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function openModal(kind: string, src: string, title: string) {
+            stage!.innerHTML = "";
+            if (kind === "iframe") {
+                const iframe = document.createElement("iframe");
+                const sep = src.includes("?") ? "&" : "?";
+                iframe.src = `${src}${sep}autoplay=1`;
+                iframe.title = title;
+                iframe.className =
+                    "aspect-video w-full max-h-[85dvh] rounded-lg bg-black shadow-2xl";
+                iframe.allow =
+                    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+                iframe.allowFullscreen = true;
+                stage!.appendChild(iframe);
+            } else {
+                const video = document.createElement("video");
+                video.src = src;
+                video.controls = true;
+                video.autoplay = true;
+                video.playsInline = true;
+                video.className =
+                    "w-full max-h-[85dvh] rounded-lg bg-black object-contain shadow-2xl";
+                stage!.appendChild(video);
+            }
+
+            modal!.classList.remove("hidden");
+            modal!.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            unlockOrientation();
+
+            // On mobile, request fullscreen so rotating the device rotates the video
+            if (window.innerWidth < 768) {
+                const target = stage!.firstElementChild as HTMLElement | null;
+                target?.requestFullscreen?.().catch(() => {});
+            }
+        }
+
+        document
+            .querySelectorAll<HTMLButtonElement>("[data-video-expand]")
+            .forEach((btn) => {
+                btn.onclick = () => {
+                    const card = btn.closest(".video-card");
+                    const inlineVideo = card?.querySelector("video") as
+                        | (HTMLVideoElement & {
+                              webkitEnterFullscreen?: () => void;
+                          })
+                        | null;
+                    const kind = btn.dataset.videoKind || "file";
+                    const src = btn.dataset.videoSrc || "";
+                    const title = btn.dataset.videoTitle || "Video";
+                    const isMobile = window.innerWidth < 768;
+
+                    // Pause inline video before launching fullscreen/popup
+                    inlineVideo?.pause();
+
+                    if (isMobile && kind === "file" && inlineVideo) {
+                        unlockOrientation();
+                        // iOS Safari native fullscreen (supports device rotation)
+                        if (typeof inlineVideo.webkitEnterFullscreen === "function") {
+                            inlineVideo.play().catch(() => {});
+                            inlineVideo.webkitEnterFullscreen();
+                            return;
+                        }
+                        // Standard fullscreen API (Android Chrome / mobile browsers)
+                        if (typeof inlineVideo.requestFullscreen === "function") {
+                            inlineVideo.play().catch(() => {});
+                            inlineVideo
+                                .requestFullscreen()
+                                .catch(() => openModal(kind, src, title));
+                            return;
+                        }
+                    }
+
+                    openModal(kind, src, title);
+                };
+            });
+
+        closeBtn.onclick = closeModal;
+        modal.onclick = (e) => {
+            if (e.target === modal) closeModal();
+        };
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+                closeModal();
+            }
+        });
+    }
+
     setupTabs();
-    document.addEventListener("astro:page-load", setupTabs);
+    setupVideoModal();
+    document.addEventListener("astro:page-load", () => {
+        setupTabs();
+        setupVideoModal();
+    });
 </script>

@@ -15,6 +15,7 @@ export interface PillarEntry {
     note?: string;
     hash?: string[];
     figure?: string;
+    video?: string | string[];
     url?: string;
     doc_url?: string | string[];
     read_label?: string | string[];
